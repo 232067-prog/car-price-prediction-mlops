@@ -1,0 +1,11 @@
+split,model,mae,rmse,r2
+80/20,Linear Regression,7629.62,11021.58,0.4753
+80/20,Decision Tree,3988.84,7488.27,0.7578
+80/20,Random Forest,3020.92,5454.16,0.8715
+80/20,Gradient Boosting,4073.31,6556.29,0.8143
+80/20,HistGradient Boosting,3598.47,5902.09,0.8495
+60/40,Linear Regression,7632.49,11067.92,0.4678
+60/40,Decision Tree,4158.77,7685.92,0.7433
+60/40,Random Forest,3229.19,5815.34,0.8531
+60/40,Gradient Boosting,4091.36,6633.25,0.8088
+60/40,HistGradient Boosting,3632.71,6042.54,0.8414

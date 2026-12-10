@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AutoValuate | Vehicle Valuation &amp; Deal Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="navbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <rect x="2" y="2" width="16" height="16" rx="4" stroke="currentColor" stroke-width="1.8" />
+              <path d="M6 12.5L9 9.5L11.5 11.5L14.5 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <span class="brand-name">AutoValuate</span>
+          <span class="brand-divider"></span>
+          <span class="brand-sub">Market Valuation Engine</span>
+        </div>
+
+        <nav class="nav-links">
+          <a href="#estimator">Valuation</a>
+          <a href="#benchmarks-section">Benchmarks</a>
+          <span id="api-status" class="status-pill">
+            <span class="status-dot"></span>
+            <span class="status-text">Checking API</span>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <div class="page-shell">
+      <section class="page-intro">
+        <div>
+          <h1>Used Vehicle Fair-Value Estimator</h1>
+          <p class="subtitle">
+            Ensemble regression pricing calibrated on 100,000 Craigslist market listings with automated deal-spread analysis.
+          </p>
+        </div>
+        <div class="preset-bar" aria-label="Sample vehicle presets">
+          <span class="preset-label">Quick fill:</span>
+          <button type="button" class="preset-btn" data-preset="camry">2019 Toyota Camry</button>
+          <button type="button" class="preset-btn" data-preset="f150">2021 Ford F-150</button>
+          <button type="button" class="preset-btn" data-preset="civic">2017 Honda Civic</button>
+        </div>
+      </section>
+
+      <main id="estimator" class="content-grid">
+        <section class="panel form-panel">
+          <form id="car-form">
+            <div class="form-section">
+              <div class="form-section-head">
+                <h2>Vehicle Identity</h2>
+                <span>Core make, model, and body configuration</span>
+              </div>
+              <div class="field-grid">
+                <label>
+                  <span>Model Year</span>
+                  <input type="number" id="year" name="year" min="1991" max="2026" value="2019" required />
+                </label>
+
+                <label>
+                  <span>Manufacturer</span>
+                  <input type="text" id="manufacturer" name="manufacturer" value="toyota" required />
+                </label>
+
+                <label>
+                  <span>Model</span>
+                  <input type="text" id="model" name="model" value="camry" required />
+                </label>
+
+                <label>
+                  <span>Body Type</span>
+                  <select id="type" name="type">
+                    <option value="sedan" selected>Sedan</option>
+                    <option value="suv">SUV</option>
+                    <option value="truck">Truck</option>
+                    <option value="pickup">Pickup</option>
+                    <option value="coupe">Coupe</option>
+                    <option value="hatchback">Hatchback</option>
+                    <option value="wagon">Wagon</option>
+                    <option value="van">Van</option>
+                    <option value="convertible">Convertible</option>
+                    <option value="unknown">Unknown</option>
+                  </select>
+                </label>
+
+                <label>
+                  <span>Size Class</span>
+                  <select id="size" name="size">
+                    <option value="compact">Compact</option>
+                    <option value="mid-size" selected>Mid-size</option>
+                    <option value="full-size">Full-size</option>
+                    <option value="sub-compact">Sub-compact</option>
+                    <option value="unknown">Unknown</option>
+                  </select>
+                </label>
+
+                <label>
+                  <span>Exterior Color</span>
+                  <select id="paint_color" name="paint_color">
+                    <option value="white">White</option>
+                    <option value="black">Black</option>
+                    <option value="silver" selected>Silver</option>
+                    <option value="grey">Grey</option>
+                    <option value="blue">Blue</option>
+                    <option value="red">Red</option>
+                    <option value="green">Green</option>
+                    <option value="brown">Brown</option>
+                    <option value="unknown">Unknown</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-head">
+                <h2>Mechanical &amp; Usage</h2>
+                <span>Powertrain specifications and recorded mileage</span>
+              </div>
+              <div class="field-grid">
+                <label>
+                  <span>Odometer (miles)</span>
+                  <input type="number" id="odometer" name="odometer" min="1" max="299999" value="65000" required />
+                </label>
+
+                <label>
+                  <span>Condition</span>
+                  <select id="condition" name="condition">
+                    <option value="new">New</option>
+                    <option value="like new">Like New</option>
+                    <option value="excellent">Excellent</option>
+                    <option value="good" selected>Good</option>
+                    <option value="fair">Fair</option>
+                    <option value="salvage">Salvage</option>
+                    <option value="unknown">Unknown</option>
+                  </select>
+                </label>
+
+                <label>
+                  <span>Cylinders</span>
+                  <select id="cylinders" name="cylinders">
+                    <option value="3 cylinders">3 Cylinders</option>
+                    <option value="4 cylinders" selected>4 Cylinders</option>
+                    <option value="5 cylinders">5 Cylinders</option>
+                    <option value="6 cylinders">6 Cylinders</option>
+                    <option value="8 cylinders">8 Cylinders</option>
+                    <option value="10 cylinders">10 Cylinders</option>
+                    <option value="12 cylinders">12 Cylinders</option>
+                    <option value="other">Other</option>
+                    <option value="unknown">Unknown</option>
+                  </select>
+                </label>
+
+                <label>
+                  <span>Fuel Type</span>
+                  <select id="fuel" name="fuel">
+                    <option value="gas" selected>Gas</option>
+                    <option value="diesel">Diesel</option>
+                    <option value="hybrid">Hybrid</option>
+                    <option value="electric">Electric</option>
+                    <option value="other">Other</option>
+                  </select>
+                </label>
+
+                <label>
+                  <span>Transmission</span>
+                  <select id="transmission" name="transmission">
+                    <option value="automatic" selected>Automatic</option>
+                    <option value="manual">Manual</option>
+                    <option value="other">Other</option>
+                  </select>
+                </label>
+
+                <label>
+                  <span>Drivetrain</span>
+                  <select id="drive" name="drive">
+                    <option value="fwd" selected>FWD</option>
+                    <option value="rwd">RWD</option>
+                    <option value="4wd">4WD</option>
+                    <option value="unknown">Unknown</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-head">
+                <h2>Registration &amp; Deal Check</h2>
+                <span>Title history, state market, and seller asking price</span>
+              </div>
+              <div class="field-grid">
+                <label>
+                  <span>Title Status</span>
+                  <select id="title_status" name="title_status">
+                    <option value="clean" selected>Clean</option>
+                    <option value="rebuilt">Rebuilt</option>
+                    <option value="salvage">Salvage</option>
+                    <option value="lien">Lien</option>
+                    <option value="missing">Missing</option>
+                    <option value="parts only">Parts Only</option>
+                  </select>
+                </label>
+
+                <label>
+                  <span>State (US 2-letter code)</span>
+                  <input type="text" id="state" name="state" maxlength="2" value="ca" required />
+                </label>
+
+                <label class="full-span asking-box">
+                  <span class="label-with-badge">
+                    Seller Asking Price in USD (Optional)
+                    <span class="new-badge">New</span>
+                  </span>
+                  <input
+                    type="number"
+                    id="asking_price"
+                    name="asking_price"
+                    min="1"
+                    placeholder="Enter listing price to compute Deal Rating (e.g. 16500)"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="submit-btn" class="primary-button">Calculate Market Valuation</button>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel result-panel" aria-live="polite">
+          <div class="result-top">
+            <span class="result-eyebrow">Estimated Fair Market Value</span>
+            <div id="predicted-price" class="predicted-price">--</div>
+            <p id="price-range" class="price-range">Submit vehicle details to generate valuation range.</p>
+
+            <div id="range-bar-wrap" class="range-bar-wrap hidden">
+              <div class="range-track">
+                <div class="range-fill"></div>
+                <div class="range-mid-marker"></div>
+              </div>
+              <div class="range-labels">
+                <span id="range-low-label">--</span>
+                <span>Median Estimate</span>
+                <span id="range-high-label">--</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="deal-box" class="deal-box hidden">
+            <div class="deal-header">
+              <div class="deal-title-group">
+                <span class="deal-caption">Deal Rating</span>
+                <span class="new-badge">New</span>
+              </div>
+              <span id="deal-badge" class="deal-badge">Fair Price</span>
+            </div>
+            <p id="deal-detail" class="deal-detail"></p>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="telemetry-item">
+              <span class="telemetry-key">Car Age</span>
+              <span id="meta-car-age" class="telemetry-val">--</span>
+            </div>
+            <div class="telemetry-item">
+              <span class="telemetry-key label-with-badge">
+                Mileage / Yr
+                <span class="new-badge new-badge-sm">New</span>
+              </span>
+              <span id="meta-mileage-yr" class="telemetry-val">--</span>
+            </div>
+            <div class="telemetry-item">
+              <span class="telemetry-key">Active Model</span>
+              <span id="meta-model-name" class="telemetry-val">--</span>
+            </div>
+          </div>
+
+          <p id="status-message" class="status-message">
+            Ready for valuation. Predictions run against the serialized Random Forest ensemble.
+          </p>
+        </aside>
+      </main>
+
+      <section id="benchmarks-section" class="analytics-grid hidden">
+        <div class="panel benchmarks-panel">
+          <div class="panel-header">
+            <div>
+              <span class="result-eyebrow">Empirical Evaluation</span>
+              <h2 class="label-with-badge">
+                5-Model Benchmark (80/20 &amp; 60/40 Splits)
+                <span class="new-badge">New</span>
+              </h2>
+            </div>
+            <div class="split-tabs" role="tablist" aria-label="Split filter">
+              <button type="button" class="split-tab active" data-split="all">All</button>
+              <button type="button" class="split-tab" data-split="80/20">80/20</button>
+              <button type="button" class="split-tab" data-split="60/40">60/40</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table id="metrics-table">
+              <thead>
+                <tr>
+                  <th>Split</th>
+                  <th>Model</th>
+                  <th class="num">MAE (USD)</th>
+                  <th class="num">RMSE (USD)</th>
+                  <th class="num">R2 Score</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel importance-panel">
+          <div class="panel-header">
+            <div>
+              <span class="result-eyebrow">Model Explainability</span>
+              <h2>Top Feature Importances</h2>
+            </div>
+          </div>
+          <div id="importance-bars" class="importance-list"></div>
+        </div>
+      </section>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,287 @@
+{
+  "dataset": {
+    "raw_rows": 295451,
+    "cleaned_rows": 263169,
+    "sampled_rows": 100000,
+    "ref_year": 2026
+  },
+  "best_model": "Random Forest",
+  "best_metrics_80_20": {
+    "split": "80/20",
+    "model": "Random Forest",
+    "mae": 3020.92,
+    "rmse": 5454.16,
+    "r2": 0.8715
+  },
+  "ablation": {
+    "without_mileage_per_year": {
+      "mae": 3001.11,
+      "rmse": 5433.65,
+      "r2": 0.8725
+    },
+    "with_mileage_per_year": {
+      "mae": 3020.92,
+      "rmse": 5454.16,
+      "r2": 0.8715
+    }
+  },
+  "feature_importances": {
+    "year": 0.1752,
+    "odometer": 0.1723,
+    "car_age": 0.1689,
+    "fuel": 0.1487,
+    "model": 0.0686,
+    "cylinders": 0.0573,
+    "manufacturer": 0.0526,
+    "type": 0.0387,
+    "mileage_per_year": 0.0364,
+    "drive": 0.0245,
+    "state": 0.0165,
+    "paint_color": 0.0124,
+    "condition": 0.0116,
+    "title_status": 0.0109,
+    "transmission": 0.0053,
+    "size": 0.0
+  },
+  "metrics_table": [
+    {
+      "split": "80/20",
+      "model": "Linear Regression",
+      "mae": 7629.62,
+      "rmse": 11021.58,
+      "r2": 0.4753
+    },
+    {
+      "split": "80/20",
+      "model": "Decision Tree",
+      "mae": 3988.84,
+      "rmse": 7488.27,
+      "r2": 0.7578
+    },
+    {
+      "split": "80/20",
+      "model": "Random Forest",
+      "mae": 3020.92,
+      "rmse": 5454.16,
+      "r2": 0.8715
+    },
+    {
+      "split": "80/20",
+      "model": "Gradient Boosting",
+      "mae": 4073.31,
+      "rmse": 6556.29,
+      "r2": 0.8143
+    },
+    {
+      "split": "80/20",
+      "model": "HistGradient Boosting",
+      "mae": 3598.47,
+      "rmse": 5902.09,
+      "r2": 0.8495
+    },
+    {
+      "split": "60/40",
+      "model": "Linear Regression",
+      "mae": 7632.49,
+      "rmse": 11067.92,
+      "r2": 0.4678
+    },
+    {
+      "split": "60/40",
+      "model": "Decision Tree",
+      "mae": 4158.77,
+      "rmse": 7685.92,
+      "r2": 0.7433
+    },
+    {
+      "split": "60/40",
+      "model": "Random Forest",
+      "mae": 3229.19,
+      "rmse": 5815.34,
+      "r2": 0.8531
+    },
+    {
+      "split": "60/40",
+      "model": "Gradient Boosting",
+      "mae": 4091.36,
+      "rmse": 6633.25,
+      "r2": 0.8088
+    },
+    {
+      "split": "60/40",
+      "model": "HistGradient Boosting",
+      "mae": 3632.71,
+      "rmse": 6042.54,
+      "r2": 0.8414
+    }
+  ],
+  "dropdown_options": {
+    "manufacturer": [
+      "acura",
+      "alfa-romeo",
+      "aston-martin",
+      "audi",
+      "bmw",
+      "buick",
+      "cadillac",
+      "chevrolet",
+      "chrysler",
+      "dodge",
+      "fiat",
+      "ford",
+      "gmc",
+      "harley-davidson",
+      "honda",
+      "hyundai",
+      "infiniti",
+      "jaguar",
+      "jeep",
+      "kia",
+      "land rover",
+      "lexus",
+      "lincoln",
+      "mazda",
+      "mercedes-benz",
+      "mercury",
+      "mini",
+      "mitsubishi",
+      "nissan",
+      "pontiac",
+      "porsche",
+      "ram",
+      "rover",
+      "saturn",
+      "subaru",
+      "tesla",
+      "toyota",
+      "unknown",
+      "volkswagen",
+      "volvo"
+    ],
+    "condition": [
+      "excellent",
+      "fair",
+      "good",
+      "like new",
+      "new",
+      "salvage",
+      "unknown"
+    ],
+    "cylinders": [
+      "10 cylinders",
+      "12 cylinders",
+      "3 cylinders",
+      "4 cylinders",
+      "5 cylinders",
+      "6 cylinders",
+      "8 cylinders",
+      "other",
+      "unknown"
+    ],
+    "fuel": [
+      "diesel",
+      "electric",
+      "gas",
+      "hybrid",
+      "other",
+      "unknown"
+    ],
+    "title_status": [
+      "clean",
+      "lien",
+      "missing",
+      "parts only",
+      "rebuilt",
+      "salvage",
+      "unknown"
+    ],
+    "transmission": [
+      "automatic",
+      "manual",
+      "other",
+      "unknown"
+    ],
+    "drive": [
+      "4wd",
+      "fwd",
+      "rwd",
+      "unknown"
+    ],
+    "size": [
+      "unknown"
+    ],
+    "type": [
+      "bus",
+      "convertible",
+      "coupe",
+      "hatchback",
+      "mini-van",
+      "offroad",
+      "other",
+      "pickup",
+      "sedan",
+      "suv",
+      "truck",
+      "unknown",
+      "van",
+      "wagon"
+    ],
+    "paint_color": [
+      "black",
+      "blue",
+      "brown",
+      "custom",
+      "green",
+      "grey",
+      "orange",
+      "purple",
+      "red",
+      "silver",
+      "unknown",
+      "white",
+      "yellow"
+    ],
+    "state": [
+      "ak",
+      "al",
+      "az",
+      "ca",
+      "co",
+      "ct",
+      "dc",
+      "fl",
+      "ga",
+      "hi",
+      "ia",
+      "id",
+      "il",
+      "in",
+      "ma",
+      "md",
+      "me",
+      "mi",
+      "mn",
+      "mo",
+      "mt",
+      "nc",
+      "ne",
+      "nh",
+      "nj",
+      "nm",
+      "nv",
+      "ny",
+      "oh",
+      "ok",
+      "or",
+      "pa",
+      "ri",
+      "sc",
+      "tn",
+      "tx",
+      "va",
+      "vt",
+      "wa",
+      "wi"
+    ]
+  }
+}
