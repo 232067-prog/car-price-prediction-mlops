@@ -195,6 +195,10 @@ h2 {
 }
 
 .primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   width: 100%;
   height: 44px;
   border: 1px solid var(--brand);
@@ -970,6 +974,133 @@ tbody tr:hover td {
   font-size: 13px;
 }
 
+/* ---------- UX states ---------- */
+#estimator,
+#benchmarks-section,
+#catalog-section {
+  scroll-margin-top: 76px;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.result-panel {
+  transition: opacity 0.2s;
+}
+
+.result-panel.is-loading {
+  opacity: 0.6;
+}
+
+.result-panel {
+  scroll-margin-top: 76px;
+}
+
+.predicted-price.is-empty {
+  color: var(--border-strong);
+}
+
+.price-range strong {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.deal-scale {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.status-message.tone-success,
+.status-message.tone-error {
+  padding: 10px 12px;
+  border: 1px solid;
+  border-radius: var(--radius);
+}
+
+.status-message.tone-success {
+  color: var(--success);
+  background: var(--success-bg);
+  border-color: var(--success-border);
+}
+
+.status-message.tone-error {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+}
+
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px 0 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.user-chip:hover {
+  background: var(--surface-muted);
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.vehicle-cell {
+  color: var(--text);
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+tbody tr.is-new td {
+  background: var(--brand-soft);
+  animation: row-in 1.6s ease-out;
+}
+
+@keyframes row-in {
+  from {
+    background: #c7d7fe;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
   .hero,
@@ -983,19 +1114,67 @@ tbody tr:hover td {
   }
 }
 
+/* Tablets and phones */
 @media (max-width: 720px) {
+  body {
+    font-size: 15px;
+  }
+
+  .navbar-inner {
+    height: 56px;
+    padding: 0 16px;
+  }
+
   .nav-links a,
   .brand-divider,
-  .brand-sub {
+  .brand-sub,
+  .status-label,
+  .user-chip-text,
+  .hide-sm {
     display: none;
   }
 
-  .field-grid {
-    grid-template-columns: 1fr 1fr;
+  .status-pill {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    justify-content: center;
+    margin: 0 4px;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+  }
+
+  .user-chip {
+    padding: 0 4px;
+  }
+
+  .page-shell {
+    padding: 20px 16px 32px;
+  }
+
+  .hero {
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 {
+    font-size: 24px;
+  }
+
+  .subtitle {
+    font-size: 15px;
   }
 
   .hero-stats {
     grid-template-columns: 1fr 1fr;
+    margin-top: 16px;
+  }
+
+  .hero-stats > div {
+    padding: 12px 14px;
   }
 
   .hero-stats > div:nth-child(3) {
@@ -1006,12 +1185,157 @@ tbody tr:hover td {
     border-top: 1px solid var(--border);
   }
 
-  .hero h1 {
-    font-size: 24px;
+  .hero-stats strong {
+    font-size: 18px;
+  }
+
+  .arch-card {
+    padding: 14px 16px;
+  }
+
+  /* Sample chips scroll sideways instead of wrapping */
+  .preset-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -16px;
+    padding: 0 16px 4px;
+    scrollbar-width: none;
+  }
+
+  .preset-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .preset-label {
+    flex-shrink: 0;
+  }
+
+  .preset-btn {
+    flex-shrink: 0;
+    height: 36px;
+  }
+
+  .content-grid {
+    gap: 16px;
+  }
+
+  .form-section {
+    padding: 18px 16px;
+  }
+
+  .field-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 12px;
+  }
+
+  /* 16px inputs stop iOS Safari from zooming on focus */
+  input[type="text"],
+  input[type="number"],
+  input[type="email"],
+  input[type="password"],
+  select {
+    height: 44px;
+    font-size: 16px;
+  }
+
+  /* Keep the main action reachable while filling the long form */
+  .form-panel .form-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+
+  .primary-button {
+    height: 48px;
+  }
+
+  .result-panel {
+    padding: 20px 16px;
+  }
+
+  .predicted-price {
+    font-size: 34px;
+  }
+
+  .analytics-grid,
+  .catalog-panel {
+    margin-top: 16px;
+  }
+
+  .analytics-grid {
+    gap: 16px;
   }
 
   .panel-header {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+    padding: 16px;
+  }
+
+  .split-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .split-tab {
+    height: 36px;
+  }
+
+  th,
+  td {
+    padding: 10px 16px;
+  }
+
+  td {
+    white-space: normal;
+  }
+
+  .importance-list {
+    padding: 16px;
+  }
+
+  .site-footer {
+    flex-direction: column;
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+
+  /* Sign-in dialog becomes a bottom sheet */
+  .modal-backdrop {
+    place-items: end stretch;
+    padding: 0;
+  }
+
+  .modal-card {
+    max-width: none;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding: 0 16px calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .modal-card .panel-header {
+    flex-direction: row;
+    align-items: center;
+    margin: 0 -16px 16px;
+  }
+}
+
+/* Small phones */
+@media (max-width: 480px) {
+  .hide-xs {
+    display: none;
+  }
+
+  .telemetry-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .field-grid {
+    grid-template-columns: 1fr;
   }
 }

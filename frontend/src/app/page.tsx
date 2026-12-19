@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatCurrency, formatNumber, resolveApiBase } from "@/lib/format";
 
 interface DealRating {
@@ -39,6 +39,18 @@ interface ValuationRecord {
   predicted_price: number;
   deal_label?: string | null;
   created_by?: string;
+}
+
+const MANUFACTURERS = [
+  "acura", "audi", "bmw", "buick", "cadillac", "chevrolet", "chrysler", "dodge", "ford", "gmc",
+  "honda", "hyundai", "infiniti", "jeep", "kia", "lexus", "lincoln", "mazda", "mercedes-benz",
+  "mitsubishi", "nissan", "ram", "subaru", "tesla", "toyota", "volkswagen", "volvo",
+];
+
+function dealClass(label?: string | null) {
+  if (label === "Good Deal") return "good";
+  if (label === "Overpriced") return "overpriced";
+  return "fair";
 }
 
 const PRESETS = {
@@ -108,6 +120,9 @@ export default function HomePage() {
     state: "checking",
   });
   const [loading, setLoading] = useState(false);
+  const [statusTone, setStatusTone] = useState<"idle" | "success" | "error">("idle");
+  const [lastSavedId, setLastSavedId] = useState<string | null>(null);
+  const resultRef = useRef<HTMLElement>(null);
   const [statusMessage, setStatusMessage] = useState(
     "Requests are sent to the PHP API, which calls the ML service."
   );
@@ -166,9 +181,19 @@ export default function HomePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [apiBase]);
 
+  useEffect(() => {
+    if (!authModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAuthModalOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [authModalOpen]);
+
   async function handlePredict(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
+    setStatusTone("idle");
     setStatusMessage("Requesting valuation…");
 
     try {
@@ -197,12 +222,24 @@ export default function HomePage() {
       if (!res.ok) throw new Error(data.error || "Prediction failed");
 
       setPrediction(data);
-      setStatusMessage("Valuation complete.");
+      setStatusTone("success");
+      setStatusMessage(
+        data.saved_record_id ? `Valuation complete. Saved to history as ${data.saved_record_id}.` : "Valuation complete."
+      );
+      setLastSavedId(data.saved_record_id ?? null);
       if (form.save_record) {
         await refreshCatalog();
       }
+      if (window.matchMedia("(max-width: 1024px)").matches) {
+        resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     } catch (err) {
-      setStatusMessage(err instanceof Error ? err.message : "Unable to reach PHP backend.");
+      setStatusTone("error");
+      setStatusMessage(
+        err instanceof Error && err.message !== "Failed to fetch"
+          ? err.message
+          : "Could not reach the valuation service. Check your connection and try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -251,12 +288,25 @@ export default function HomePage() {
             <a href="#catalog-section">History</a>
             <span className={`status-pill ${apiStatus.state}`}>
               <span className="status-dot" />
-              <span>{apiStatus.label}</span>
+              <span className="status-label">{apiStatus.label}</span>
             </span>
             <div className="auth-bar">
               {user ? (
-                <button type="button" className="secondary-btn" onClick={() => setUser(null)}>
-                  {user.name} (Sign out)
+                <button
+                  type="button"
+                  className="user-chip"
+                  onClick={() => setUser(null)}
+                  title={`Signed in as ${user.email}. Click to sign out.`}
+                >
+                  <span className="avatar" aria-hidden="true">
+                    {user.name
+                      .split(" ")
+                      .map((w) => w[0])
+                      .join("")
+                      .slice(0, 2)
+                      .toUpperCase()}
+                  </span>
+                  <span className="user-chip-text">Sign out</span>
                 </button>
               ) : (
                 <button type="button" className="secondary-btn" onClick={() => setAuthModalOpen(true)}>
@@ -359,6 +409,7 @@ export default function HomePage() {
                     <span>Model Year</span>
                     <input
                       type="number"
+                      inputMode="numeric"
                       min={1991}
                       max={2026}
                       value={form.year}
@@ -370,10 +421,17 @@ export default function HomePage() {
                     <span>Manufacturer</span>
                     <input
                       type="text"
+                      list="manufacturer-options"
+                      autoComplete="off"
                       value={form.manufacturer}
-                      onChange={(e) => setForm({ ...form, manufacturer: e.target.value })}
+                      onChange={(e) => setForm({ ...form, manufacturer: e.target.value.toLowerCase() })}
                       required
                     />
+                    <datalist id="manufacturer-options">
+                      {MANUFACTURERS.map((m) => (
+                        <option key={m} value={m} />
+                      ))}
+                    </datalist>
                   </label>
                   <label>
                     <span>Model</span>
@@ -436,6 +494,7 @@ export default function HomePage() {
                     <span>Odometer (miles)</span>
                     <input
                       type="number"
+                      inputMode="numeric"
                       min={1}
                       max={299999}
                       value={form.odometer}
@@ -530,8 +589,11 @@ export default function HomePage() {
                     <input
                       type="text"
                       maxLength={2}
-                      value={form.state}
-                      onChange={(e) => setForm({ ...form, state: e.target.value })}
+                      value={form.state.toUpperCase()}
+                      pattern="[A-Za-z]{2}"
+                      title="Two-letter US state code, e.g. CA"
+                      autoCapitalize="characters"
+                      onChange={(e) => setForm({ ...form, state: e.target.value.toLowerCase() })}
                       required
                     />
                   </label>
@@ -542,6 +604,7 @@ export default function HomePage() {
                     </span>
                     <input
                       type="number"
+                      inputMode="numeric"
                       min={1}
                       value={form.asking_price}
                       onChange={(e) => setForm({ ...form, asking_price: e.target.value })}
@@ -560,24 +623,33 @@ export default function HomePage() {
               </div>
 
               <div className="form-actions">
-                <button type="submit" className="primary-button" disabled={loading}>
+                <button type="submit" className="primary-button" disabled={loading} aria-busy={loading}>
+                  {loading && <span className="spinner" aria-hidden="true" />}
                   {loading ? "Calculating…" : "Get valuation"}
                 </button>
               </div>
             </form>
           </section>
 
-          <aside className="panel result-panel" aria-live="polite">
+          <aside
+            ref={resultRef}
+            className={`panel result-panel ${loading ? "is-loading" : ""}`}
+            aria-live="polite"
+            aria-busy={loading}
+          >
             <span className="result-eyebrow">Estimated fair market value</span>
-            <div className="predicted-price">
-              {prediction ? formatCurrency(prediction.predicted_price) : "--"}
+            <div className={`predicted-price ${prediction ? "" : "is-empty"}`}>
+              {prediction ? formatCurrency(prediction.predicted_price) : "$ —"}
             </div>
             <p className="price-range">
-              {prediction
-                ? `20th - 80th percentile spread: ${formatCurrency(
-                    prediction.price_low
-                  )} to ${formatCurrency(prediction.price_high)}`
-                : "Submit vehicle details to generate valuation range."}
+              {prediction ? (
+                <>
+                  Likely range <strong>{formatCurrency(prediction.price_low)}</strong> to{" "}
+                  <strong>{formatCurrency(prediction.price_high)}</strong>
+                </>
+              ) : (
+                "Fill in the vehicle details and select Get valuation to see the estimate here."
+              )}
             </p>
 
             {prediction && (
@@ -621,15 +693,7 @@ export default function HomePage() {
                     <strong>Deal Rating</strong>
                     <span className="new-badge">New</span>
                   </span>
-                  <span
-                    className={`deal-badge ${
-                      prediction.deal_rating.label === "Good Deal"
-                        ? "good"
-                        : prediction.deal_rating.label === "Overpriced"
-                        ? "overpriced"
-                        : "fair"
-                    }`}
-                  >
+                  <span className={`deal-badge ${dealClass(prediction.deal_rating.label)}`}>
                     {prediction.deal_rating.label}
                   </span>
                 </div>
@@ -637,6 +701,9 @@ export default function HomePage() {
                   Asking price ({formatCurrency(prediction.deal_rating.asking_price)}) is{" "}
                   {Math.abs(prediction.deal_rating.difference_pct).toFixed(1)}%{" "}
                   {prediction.deal_rating.difference >= 0 ? "above" : "below"} estimated fair value.
+                </p>
+                <p className="deal-scale">
+                  Good deal: more than 15% below · Fair: within ±15% · Overpriced: more than 15% above
                 </p>
               </div>
             )}
@@ -661,7 +728,9 @@ export default function HomePage() {
               </div>
             </div>
 
-            <p className="status-message">{statusMessage}</p>
+            <p className={`status-message tone-${statusTone}`} role={statusTone === "error" ? "alert" : undefined}>
+              {statusMessage}
+            </p>
           </aside>
         </main>
 
@@ -696,8 +765,8 @@ export default function HomePage() {
                       <th>Split</th>
                       <th>Model</th>
                       <th className="num">MAE (USD)</th>
-                      <th className="num">RMSE (USD)</th>
-                      <th className="num">R2 Score</th>
+                      <th className="num hide-xs">RMSE (USD)</th>
+                      <th className="num">R²</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -709,7 +778,7 @@ export default function HomePage() {
                         <td>{row.split}</td>
                         <td>{row.model}</td>
                         <td className="num">{formatCurrency(row.mae)}</td>
-                        <td className="num">{formatCurrency(row.rmse)}</td>
+                        <td className="num hide-xs">{formatCurrency(row.rmse)}</td>
                         <td className="num">{row.r2.toFixed(4)}</td>
                       </tr>
                     ))}
@@ -756,13 +825,13 @@ export default function HomePage() {
             <table>
               <thead>
                 <tr>
-                  <th>Record</th>
+                  <th className="hide-sm">Record</th>
                   <th>Vehicle</th>
-                  <th>Condition</th>
-                  <th className="num">Odometer</th>
+                  <th className="hide-sm">Condition</th>
+                  <th className="num hide-xs">Odometer</th>
                   <th className="num">Fair Value</th>
                   <th>Deal Rating</th>
-                  <th>User</th>
+                  <th className="hide-sm">User</th>
                 </tr>
               </thead>
               <tbody>
@@ -772,20 +841,18 @@ export default function HomePage() {
                   </tr>
                 )}
                 {valuations.map((item) => (
-                  <tr key={item.id}>
-                    <td className="mono">{item.id}</td>
-                    <td>
+                  <tr key={item.id} className={item.id === lastSavedId ? "is-new" : ""}>
+                    <td className="mono hide-sm">{item.id}</td>
+                    <td className="vehicle-cell">
                       {item.year} {item.manufacturer} {item.model}
                     </td>
-                    <td>{item.condition}</td>
-                    <td className="num">{formatNumber(item.odometer)} mi</td>
+                    <td className="hide-sm">{item.condition}</td>
+                    <td className="num hide-xs">{formatNumber(item.odometer)} mi</td>
                     <td className="num">{formatCurrency(item.predicted_price)}</td>
                     <td>
                       {item.deal_label ? (
                         <span
-                          className={`deal-badge sm ${
-                            item.deal_label === "Good Deal" ? "good" : item.deal_label === "Overpriced" ? "overpriced" : "fair"
-                          }`}
+                          className={`deal-badge sm ${dealClass(item.deal_label)}`}
                         >
                           {item.deal_label}
                         </span>
@@ -793,7 +860,7 @@ export default function HomePage() {
                         "--"
                       )}
                     </td>
-                    <td>{item.created_by || "guest"}</td>
+                    <td className="hide-sm">{item.created_by || "guest"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -814,9 +881,9 @@ export default function HomePage() {
 
       {authModalOpen && (
         <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && setAuthModalOpen(false)}>
-          <div className="panel modal-card">
+          <div className="panel modal-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
             <div className="panel-header">
-              <h2>{authMode === "login" ? "Sign in" : "Create an account"}</h2>
+              <h2 id="auth-title">{authMode === "login" ? "Sign in" : "Create an account"}</h2>
               <button type="button" className="icon-btn" aria-label="Close" onClick={() => setAuthModalOpen(false)}>
                 ×
               </button>
@@ -838,6 +905,7 @@ export default function HomePage() {
                   <span>Email</span>
                   <input
                     type="email"
+                    autoComplete="email"
                     value={authForm.email}
                     onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
                     required
@@ -847,6 +915,7 @@ export default function HomePage() {
                   <span>Password</span>
                   <input
                     type="password"
+                    autoComplete={authMode === "login" ? "current-password" : "new-password"}
                     minLength={4}
                     value={authForm.password}
                     onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
@@ -854,7 +923,11 @@ export default function HomePage() {
                   />
                 </label>
               </div>
-              {authError && <p className="status-message">{authError}</p>}
+              {authError && (
+                <p className="status-message tone-error" role="alert">
+                  {authError}
+                </p>
+              )}
               <div className="form-actions">
                 <button type="submit" className="primary-button">
                   {authMode === "login" ? "Sign in" : "Register"}
