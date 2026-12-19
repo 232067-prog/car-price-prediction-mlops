@@ -1,0 +1,55 @@
+services:
+  ml-service:
+    build:
+      context: ./ml-service
+      dockerfile: Dockerfile
+      tags:
+        - autovaluate-ml-service:latest
+    image: autovaluate-ml-service:${IMAGE_TAG:-v1.0.0}
+    container_name: autovaluate-ml-service
+    ports:
+      - "${ML_PORT:-5000}:5000"
+    networks:
+      - app-net
+    restart: unless-stopped
+
+  backend-php:
+    build:
+      context: ./backend-php
+      dockerfile: Dockerfile
+      tags:
+        - autovaluate-backend-php:latest
+    image: autovaluate-backend-php:${IMAGE_TAG:-v1.0.0}
+    container_name: autovaluate-backend-php
+    environment:
+      ML_SERVICE_URL: http://ml-service:5000
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+    ports:
+      - "${PHP_PORT:-8000}:80"
+    depends_on:
+      - ml-service
+    networks:
+      - app-net
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      tags:
+        - autovaluate-frontend:latest
+    image: autovaluate-frontend:${IMAGE_TAG:-v1.0.0}
+    container_name: autovaluate-frontend
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      - backend-php
+    networks:
+      - app-net
+    restart: unless-stopped
+
+networks:
+  app-net:
+    driver: bridge

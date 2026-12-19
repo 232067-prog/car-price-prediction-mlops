@@ -1,0 +1,201 @@
+price,year,manufacturer,model,condition,cylinders,fuel,odometer,title_status,transmission,drive,size,type,paint_color,state
+27999,2022,ford,explorer st,excellent,6 cylinders,gas,99179,clean,automatic,4wd,,SUV,grey,ca
+2200,1969,volkswagen,bug,fair,4 cylinders,gas,90000,clean,manual,rwd,,other,green,ca
+15999,2016,rover,sport,excellent,6 cylinders,gas,82896,clean,automatic,4wd,,SUV,white,ca
+12000,1974,cadillac,eldorado convertible,good,8 cylinders,gas,89687,clean,automatic,fwd,,convertible,blue,ca
+18999,2009,dodge,challenger lc srt8,excellent,8 cylinders,gas,81724,clean,automatic,rwd,,coupe,orange,ca
+27999,2020,ford,expedition max platinum,excellent,6 cylinders,gas,96104,clean,automatic,4wd,,SUV,white,ca
+29999,2023,ford,explorer st-line,excellent,4 cylinders,gas,54131,clean,automatic,rwd,,SUV,black,ca
+17970,2015,ford,mustang,,,gas,151055,clean,automatic,rwd,,coupe,custom,ca
+21999,2023,kia,k5 gt-line,excellent,,gas,62969,clean,automatic,fwd,,sedan,black,ca
+24999,2017,toyota,tacoma,excellent,6 cylinders,gas,72493,clean,automatic,rwd,,SUV,silver,ca
+8500,2006,mercedes-benz,slk-class,like new,6 cylinders,gas,9500,clean,automatic,rwd,,convertible,black,ca
+12999,2009,infiniti,g37,excellent,6 cylinders,gas,83830,clean,automatic,rwd,,coupe,black,ca
+5999,2003,ford,f-250 f-series,excellent,8 cylinders,gas,278282,clean,automatic,rwd,,pickup,white,ca
+27999,2018,chevrolet,tahoe lt,excellent,8 cylinders,gas,88240,clean,automatic,4wd,,SUV,grey,ca
+18995,2019,tesla,model 3,excellent,,electric,87085,clean,automatic,4wd,,sedan,white,ca
+16999,2017,toyota,sienna le mobility/le,excellent,6 cylinders,gas,114838,clean,automatic,fwd,,mini-van,grey,ca
+13888,2018,ford,transit,,,gas,174438,clean,automatic,,,van,white,ca
+3637,2024,ford,super duty f-600 drw xl,excellent,8 cylinders,diesel,1092,,automatic,,,other,,ca
+2995,2003,toyota,highlander std,like new,6 cylinders,gas,199740,clean,automatic,4wd,,SUV,grey,ca
+2500,2011,mini,cooper,fair,,gas,119000,clean,automatic,,,,,ca
+36900,1999,,plymouth prowler,like new,6 cylinders,gas,6400,clean,automatic,rwd,,convertible,red,ca
+11500,2014,subaru,brz limited,good,4 cylinders,gas,84000,clean,manual,,,coupe,,ca
+23000,2023,nissan,rogue,like new,4 cylinders,gas,16380,clean,automatic,fwd,,SUV,black,ca
+7500,1995,honda,civic ex,good,4 cylinders,gas,200300,clean,manual,fwd,,sedan,grey,ca
+14800,2013,chevrolet,silverado 1500 lt z71,excellent,8 cylinders,gas,58845,clean,automatic,4wd,,pickup,silver,ca
+53900,2013,porsche,boxster s,excellent,6 cylinders,gas,38172,clean,automatic,rwd,,convertible,yellow,ca
+8940,2014,toyota,prius,excellent,4 cylinders,hybrid,99890,salvage,automatic,fwd,,hatchback,green,ca
+16300,2017,toyota,camry le hybrid,excellent,4 cylinders,gas,88345,clean,automatic,fwd,,sedan,white,ca
+58500,2019,ford,f250,excellent,8 cylinders,diesel,50116,clean,automatic,4wd,,pickup,black,ca
+15500,2018,honda,clarity plug-in hybrid,good,,hybrid,80500,clean,automatic,,,,,ca
+3900,2007,honda,fit,excellent,4 cylinders,gas,141489,clean,manual,,,hatchback,,ca
+99500,2019,,Freightliner M2 106,,,diesel,63568,clean,other,,,other,,ca
+10950,2001,bmw,740il,excellent,8 cylinders,gas,89652,clean,automatic,rwd,,sedan,silver,ca
+13000,2014,dodge,durango r/t rwd,excellent,8 cylinders,gas,94000,clean,automatic,rwd,,SUV,white,ca
+4850,2007,subaru,forester,excellent,4 cylinders,gas,127600,clean,automatic,4wd,,wagon,,ca
+6750,2005,acura,mdx,excellent,6 cylinders,gas,130450,clean,automatic,4wd,,SUV,grey,ca
+9850,2001,lexus,ls 430,excellent,8 cylinders,gas,166900,clean,automatic,rwd,,sedan,white,ca
+10950,2013,hyundai,genesis coupe,excellent,6 cylinders,gas,115600,clean,manual,rwd,,coupe,black,ca
+4995,2013,volkswagen,jetta,excellent,5 cylinders,gas,128900,clean,automatic,fwd,,sedan,white,ca
+9750,2007,toyota,prius,,4 cylinders,hybrid,70200,clean,automatic,fwd,,hatchback,blue,ca
+10450,2008,acura,tl type s,excellent,6 cylinders,gas,140800,clean,automatic,fwd,,sedan,white,ca
+9450,2015,toyota,camry,excellent,4 cylinders,gas,145400,clean,automatic,fwd,,sedan,black,ca
+4995,2003,lexus,rx 300,excellent,6 cylinders,gas,167400,clean,automatic,4wd,,SUV,silver,ca
+9500,2011,toyota,sienna,excellent,6 cylinders,gas,135000,clean,automatic,fwd,,mini-van,black,ca
+10995,2013,ford,transit connect xl,excellent,4 cylinders,gas,86950,clean,automatic,fwd,,van,white,ca
+6995,2002,lexus,rx 300,excellent,6 cylinders,gas,143300,clean,automatic,4wd,,SUV,black,ca
+10995,2013,hyundai,genesis coupe,excellent,4 cylinders,gas,99400,clean,manual,rwd,,coupe,red,ca
+8950,2009,toyota,prius,excellent,4 cylinders,hybrid,97700,clean,automatic,fwd,,hatchback,grey,ca
+50679,1973,ford,mustang mach 1 tribute,,,gas,366,clean,automatic,,,convertible,red,ca
+0,2026,ford,f-150 xlt,excellent,8 cylinders,gas,69,,automatic,,,truck,,ca
+10500,2014,honda,cr-v,excellent,4 cylinders,gas,145000,clean,automatic,fwd,,SUV,black,ca
+44500,2018,,Isuzu FTR,,,diesel,193133,clean,other,,,other,,ca
+9700,2000,chevrolet,camaro,like new,6 cylinders,gas,58,clean,automatic,rwd,,convertible,red,ca
+76000,2016,porsche,911 turbo/turbo s rs,excellent,6 cylinders,gas,40292,clean,automatic,,,other,,ca
+6700,2007,lincoln,mkx,excellent,6 cylinders,gas,121000,clean,automatic,4wd,,SUV,white,ca
+6800,2009,toyota,rav4 high,excellent,6 cylinders,gas,207000,clean,automatic,4wd,,SUV,black,ca
+18380,2020,subaru,forester,excellent,4 cylinders,gas,100184,clean,automatic,4wd,,SUV,black,ca
+7900,2012,toyota,prius c,good,4 cylinders,hybrid,128000,clean,automatic,fwd,,hatchback,silver,ca
+12500,2005,mercedes-benz,c55 amg,,8 cylinders,gas,143000,clean,automatic,rwd,,sedan,silver,ca
+62500,2024,bmw,x7 x drive40i,excellent,6 cylinders,gas,22800,clean,automatic,4wd,,SUV,grey,ca
+8000,1987,honda,crx,excellent,4 cylinders,gas,185000,clean,manual,fwd,,coupe,silver,ca
+8700,2009,lexus,ls 460 luxury,excellent,8 cylinders,gas,270000,clean,automatic,rwd,,sedan,silver,ca
+23800,2024,hyundai,ioniq 5,,,electric,15780,clean,automatic,fwd,,SUV,,ca
+4300,2007,audi,a4,excellent,4 cylinders,gas,160000,clean,automatic,fwd,,wagon,grey,ca
+14990,2018,honda,accord sport,excellent,4 cylinders,gas,140780,clean,automatic,fwd,,sedan,blue,ca
+13988,2016,rover,lr4 hse awd,,6 cylinders,gas,88380,clean,automatic,4wd,,SUV,silver,ca
+15800,2013,toyota,highlander limited hybrid 4wd awd 4x4,excellent,6 cylinders,hybrid,126000,clean,automatic,4wd,,SUV,grey,ca
+3100,2012,mini,cooper s clubman,good,4 cylinders,gas,136000,clean,automatic,fwd,,hatchback,black,ca
+21500,2019,subaru,ascent,excellent,,gas,62671,clean,automatic,4wd,,SUV,red,ca
+4000,2010,subaru,forester2.5,good,4 cylinders,gas,178000,clean,manual,4wd,,SUV,black,ca
+5500,2016,hyundai,elantra gt hatchback,good,4 cylinders,gas,104000,clean,automatic,fwd,,hatchback,red,ca
+4800,2004,acura,mdx,good,,gas,117494,clean,automatic,,,SUV,,ca
+15500,2003,toyota,tacoma,excellent,6 cylinders,gas,251000,clean,automatic,4wd,,truck,silver,ca
+14999,2016,chevrolet,silverado 2500 hd dou,,,gas,159541,clean,automatic,,,pickup,red,ca
+10979,2007,ford,e350 extended cargo van,good,8 cylinders,gas,130630,clean,automatic,rwd,,van,white,ca
+9767,2014,ford,focus,good,4 cylinders,gas,95595,clean,automatic,,,hatchback,white,ca
+4988,2007,dodge,avenger,good,6 cylinders,gas,133000,clean,automatic,fwd,,sedan,grey,ca
+7774,2013,dodge,avenger,excellent,6 cylinders,gas,109852,clean,manual,fwd,,sedan,white,ca
+3400,2008,dodge,grand caravan,excellent,6 cylinders,gas,80000,clean,automatic,rwd,,mini-van,blue,ca
+6995,2008,mercedes-benz,clk550,fair,8 cylinders,gas,106000,clean,automatic,rwd,,coupe,black,ca
+5700,2012,nissan,altima,good,4 cylinders,gas,96000,salvage,automatic,fwd,,sedan,black,ca
+10488,2004,ford,f350 super duty super cab power stroke diesel,good,8 cylinders,diesel,239367,clean,automatic,rwd,,pickup,,ca
+20500,2019,honda,civic sport hatchback,excellent,4 cylinders,gas,54450,clean,automatic,fwd,,hatchback,grey,ca
+0,2026,ford,bronco sport big bend,excellent,3 cylinders,gas,6,,automatic,,,SUV,,ca
+22995,2022,honda,accord hybrid ex l 4dr se,,,hybrid,117495,clean,automatic,,,sedan,white,ca
+2400,1994,ford,f150,good,8 cylinders,gas,200000,clean,automatic,rwd,,pickup,blue,ca
+7000,2005,ford,mustang gt,,,gas,72785,clean,manual,,,convertible,,ca
+5900,2011,mercedes-benz,gla 350,good,6 cylinders,diesel,180125,clean,automatic,fwd,,SUV,grey,ca
+8500,2004,ford,f350 super duty lariat,good,8 cylinders,diesel,146000,clean,automatic,4wd,,truck,white,ca
+44995,2022,toyota,4runner trd offroad prem,good,6 cylinders,gas,55985,clean,automatic,4wd,,SUV,grey,ca
+1500,2007,hyundai,elantra,good,6 cylinders,gas,100000,clean,automatic,fwd,,sedan,white,ca
+5900,2005,toyota,camry solara convertible,excellent,6 cylinders,gas,88000,salvage,automatic,fwd,,convertible,silver,ca
+25995,2014,toyota,tacoma prerunner v6,excellent,6 cylinders,gas,67678,clean,automatic,,,truck,white,ca
+31999,1970,chevrolet,c10 longbed,good,8 cylinders,gas,250000,clean,automatic,rwd,,pickup,blue,ca
+15000,2012,ram,2500,,,gas,200000,clean,automatic,,,pickup,,ca
+6500,2015,nissan,rogue,excellent,4 cylinders,gas,148000,clean,automatic,,,SUV,black,ca
+6500,2018,kia,optima lx,like new,4 cylinders,gas,158000,clean,automatic,fwd,,sedan,black,ca
+22995,2013,gmc,sierra 1500 crew cab,excellent,8 cylinders,gas,76965,clean,automatic,,,truck,white,ca
+5000,2008,honda,civic,good,4 cylinders,gas,111584,clean,automatic,fwd,,sedan,blue,ca
+12495,2013,honda,pilot touring awd,excellent,6 cylinders,gas,142000,clean,automatic,4wd,,SUV,grey,ca
+27999,2022,ford,ranger xl xlt lariat supercrew,excellent,,gas,30579,clean,automatic,4wd,,pickup,grey,ca
+0,2023,mercedes-benz,gle350,like new,4 cylinders,gas,42000,clean,automatic,fwd,,SUV,black,ca
+13995,2013,dodge,grand caravan se,good,6 cylinders,gas,121132,clean,automatic,fwd,,mini-van,white,ca
+3333,2015,subaru,xv crosstrek,good,4 cylinders,gas,158974,clean,automatic,4wd,,SUV,silver,ca
+3900,2012,subaru,impreza,like new,,gas,99000,clean,manual,4wd,,sedan,silver,ca
+0,2023,mercedes-benz,gle350,like new,4 cylinders,gas,42000,clean,automatic,fwd,,SUV,black,ca
+25995,2018,chevrolet,express,good,8 cylinders,gas,99332,clean,automatic,rwd,,van,white,ca
+3200,2007,honda,civic lx,good,4 cylinders,gas,243000,clean,automatic,fwd,,sedan,white,ca
+3900,2011,bmw,328i,,,gas,142000,clean,automatic,,,sedan,,ca
+26900,2021,tesla,model y,good,,electric,88000,clean,automatic,4wd,,,red,ca
+2300,2007,chevrolet,malibu,excellent,,gas,103000,clean,automatic,,,sedan,white,ca
+911,2026,ford,super duty f-250 srw xl,excellent,8 cylinders,gas,14,,automatic,,,other,,ca
+5286,2013,rover,evoque,,,gas,129000,clean,automatic,,,SUV,,ca
+23990,2021,honda,accord sport,like new,4 cylinders,gas,17853,salvage,automatic,fwd,,sedan,blue,ca
+19500,2019,toyota,camry,excellent,4 cylinders,gas,69864,clean,automatic,fwd,,sedan,white,ca
+5780,2011,toyota,corolla s,,4 cylinders,gas,150000,clean,automatic,fwd,,sedan,,ca
+17500,2010,toyota,tundra limited platinum,excellent,8 cylinders,gas,125000,clean,automatic,rwd,,pickup,black,ca
+500000,2024,ferrari,sf90,excellent,8 cylinders,gas,150,clean,automatic,,,other,,ca
+13995,2013,ford,e-350 econoline,good,8 cylinders,gas,110296,clean,automatic,rwd,,truck,white,ca
+14995,2011,ford,f-550,good,10 cylinders,gas,79166,clean,automatic,rwd,,pickup,white,ca
+6000,2000,ford,ranger xlt,,6 cylinders,gas,144000,clean,automatic,,,,,ca
+11995,2004,ford,f-350,good,8 cylinders,gas,99049,clean,automatic,rwd,,pickup,white,ca
+4490,2012,chevrolet,cruze 1lt,excellent,4 cylinders,gas,128000,clean,automatic,fwd,,sedan,red,ca
+6800,2014,toyota,camry se,excellent,4 cylinders,gas,188000,clean,automatic,fwd,,sedan,black,ca
+7900,2013,subaru,xv crosstrek 2.0i limited,excellent,4 cylinders,gas,149000,clean,automatic,4wd,,hatchback,,ca
+8900,2013,nissan,altima s,excellent,6 cylinders,gas,76500,clean,automatic,,,sedan,white,ca
+9400,2013,subaru,outback 2.5i limited awd,excellent,4 cylinders,gas,83000,clean,automatic,4wd,,SUV,silver,ca
+7800,2009,honda,pilot ex-l,excellent,6 cylinders,gas,143000,clean,automatic,fwd,,SUV,white,ca
+9800,2002,toyota,tacoma deluxe,excellent,6 cylinders,gas,205000,clean,automatic,rwd,,pickup,silver,ca
+9299,2012,toyota,highlander se,excellent,6 cylinders,gas,162000,clean,automatic,fwd,,SUV,custom,ca
+1600,2000,dodge,grand caravan,excellent,6 cylinders,gas,200000,clean,automatic,fwd,,mini-van,grey,ca
+8999,2013,honda,cr-v ex,excellent,4 cylinders,gas,132000,clean,automatic,fwd,,SUV,silver,ca
+1000,2012,acura,tl,new,6 cylinders,gas,100000,rebuilt,automatic,,,sedan,,ca
+33999,2015,chevrolet,silverado 3500 hd cre,,,diesel,125202,clean,automatic,4wd,,pickup,white,ca
+1000,2012,honda,accord,new,6 cylinders,gas,100000,rebuilt,automatic,,,sedan,,ca
+18995,2015,ford,f-250 super duty,good,,,89325,,automatic,rwd,,pickup,,ca
+18995,2015,ford,f-250 super duty,good,,,89325,,automatic,rwd,,pickup,,ca
+4850,2006,ford,mustang v6 coupe,good,6 cylinders,gas,174000,clean,automatic,rwd,,coupe,red,ca
+32888,2021,ford,transit t150 wagon 4wd ffv,,,gas,77950,clean,automatic,,,other,white,ca
+1000,2012,honda,odyssey,new,6 cylinders,gas,100000,rebuilt,automatic,,,mini-van,,ca
+16999,2019,bmw,i3 range extender hatchback,like new,other,hybrid,45000,clean,other,fwd,,hatchback,red,ca
+17995,2018,audi,q7 quattro prestige,good,6 cylinders,gas,70158,clean,automatic,4wd,,SUV,blue,ca
+33498,2024,audi,q4 e-tron suv,,,electric,13750,clean,automatic,4wd,,,,ca
+37998,2024,audi,q8 sportback s line e-tron quattro preminum p,,,electric,29310,clean,automatic,4wd,,SUV,,ca
+17998,2019,bmw,i3,,,hybrid,71920,clean,automatic,rwd,,hatchback,,ca
+39498,2025,bmw,i4,,,electric,17770,clean,automatic,4wd,,sedan,,ca
+24000,2021,chevrolet,express 2500 cargo,,6 cylinders,gas,57452,clean,automatic,rwd,,other,custom,ca
+86998,2023,bmw,m8 competition,excellent,8 cylinders,gas,8568,clean,automatic,,,coupe,,ca
+9998,2016,bmw,i3,,,hybrid,63680,clean,automatic,,,hatchback,,ca
+29998,2024,audi,q4 sportback e-tron,,,electric,17495,clean,automatic,4wd,,SUV,,ca
+21991,2022,ford,f150 supercrew cab,,6 cylinders,hybrid,106750,clean,automatic,,,pickup,white,ca
+68998,2024,bmw,i7,,,electric,22691,clean,automatic,4wd,,sedan,,ca
+2000,2011,gmc,acadia slt,fair,4 cylinders,gas,200000,clean,automatic,,,SUV,,ca
+6500,2014,subaru,forester 2.5i premium awd,excellent,,gas,193000,clean,manual,4wd,,SUV,white,ca
+18995,2019,honda,civic,,,gas,98090,clean,automatic,fwd,,sedan,white,ca
+911,2026,ford,super duty f-250 srw xl,excellent,8 cylinders,gas,5,,automatic,,,other,,ca
+49999,2016,ford,f-650,good,10 cylinders,gas,141000,clean,automatic,rwd,,truck,white,ca
+94999,2024,ford,f550,good,8 cylinders,diesel,311,clean,automatic,,,truck,white,ca
+13000,2015,lexus,is 250,excellent,6 cylinders,gas,156000,clean,automatic,fwd,,sedan,white,ca
+39160,2025,ford,transit,,,gas,14931,clean,automatic,rwd,,van,white,ca
+8500,2013,volkswagen,jetta sportwagen tdi,good,4 cylinders,diesel,154000,clean,manual,fwd,,wagon,brown,ca
+4550,1990,ram,van b250,good,8 cylinders,gas,127550,clean,automatic,rwd,,van,custom,ca
+54900,2025,acura,mdx advance sh-awd,like new,6 cylinders,gas,5350,clean,automatic,,,SUV,grey,ca
+5800,2010,mercedes-benz,slk 300,good,6 cylinders,gas,105000,clean,automatic,rwd,,convertible,silver,ca
+13500,1994,chevrolet,suburban 2500,good,8 cylinders,diesel,148790,clean,automatic,4wd,,offroad,red,ca
+32990,2019,toyota,tacoma trd sport,new,6 cylinders,gas,54218,salvage,automatic,rwd,,pickup,grey,ca
+85000,1996,toyota,hiace,excellent,4 cylinders,diesel,127000,clean,automatic,4wd,,van,,ca
+20995,2016,acura,mdx,,,gas,80720,clean,automatic,fwd,,SUV,grey,ca
+23990,2018,mercedes-benz,e 300,new,4 cylinders,gas,51050,clean,automatic,rwd,,sedan,white,ca
+50500,2021,toyota,tundra crewmax trd pro,excellent,8 cylinders,gas,82800,clean,automatic,4wd,,pickup,,ca
+2500,1998,lexus,ls 400,fair,8 cylinders,gas,150000,clean,automatic,,,sedan,purple,ca
+18500,1986,toyota,pickup 4x4,,4 cylinders,gas,246275,clean,manual,4wd,,pickup,,ca
+24990,2009,ford,super duty f-450 drw,good,10 cylinders,gas,97500,clean,automatic,4wd,,truck,yellow,ca
+26990,2016,ford,f-250 super duty,good,8 cylinders,gas,45500,clean,automatic,rwd,,pickup,white,ca
+10990,2013,nissan,altima 2.5 s,new,4 cylinders,gas,10990,salvage,automatic,fwd,,sedan,black,ca
+165000,1967,jaguar,xke series i 4.2 roadster,excellent,,gas,35541,clean,manual,,,other,grey,ca
+55499,2001,porsche,996 turbo,excellent,6 cylinders,gas,114700,clean,automatic,4wd,,coupe,silver,ca
+7900,2011,mercedes-benz,c 300 sport,,6 cylinders,gas,90964,clean,manual,rwd,,sedan,white,ca
+8500,2014,nissan,murano platinum edition,,6 cylinders,gas,101748,clean,automatic,fwd,,SUV,white,ca
+11500,2017,mazda,mazda3 touring,,4 cylinders,gas,122804,clean,automatic,fwd,,sedan,white,ca
+12786,2017,bmw,740i,,,gas,136000,clean,automatic,,,sedan,,ca
+4486,2016,buick,cascada,,,gas,134000,clean,automatic,,,sedan,,ca
+7500,2015,ford,explorer limited,good,6 cylinders,gas,164127,clean,automatic,fwd,,SUV,white,ca
+9386,2017,volvo,xc90,,,gas,136000,clean,automatic,,,SUV,,ca
+30990,2022,bmw,x3 sdrive30i,new,4 cylinders,gas,32517,clean,automatic,rwd,,SUV,black,ca
+9988,2004,,Isuzu Rodeo S,,6 cylinders,gas,67050,clean,automatic,rwd,,SUV,silver,ca
+15500,2019,ford,e-350 econoline,good,10 cylinders,gas,84905,clean,automatic,,,bus,,ca
+40999,2018,gmc,sierra 2500 slt 4x4,excellent,8 cylinders,diesel,110959,clean,automatic,4wd,,truck,brown,ca
+3500,2000,mercury,grand marquis,excellent,8 cylinders,gas,112000,clean,automatic,rwd,,sedan,white,ca
+24990,2022,chevrolet,express 2500 cargo van,new,8 cylinders,gas,24990,clean,automatic,rwd,,van,white,ca
+13500,2005,cadillac,ctsv,excellent,8 cylinders,gas,115000,clean,manual,rwd,,sedan,silver,ca
+7900,2005,ford,f-150 f-series flare side,excellent,8 cylinders,gas,109590,clean,automatic,rwd,,pickup,,ca
+20000,2020,ford,transit 250 medium roof,like new,6 cylinders,gas,62100,clean,automatic,rwd,,van,white,ca
+10000,2019,nissan,titan,salvage,8 cylinders,gas,89000,salvage,automatic,fwd,,pickup,white,ca
+2600,2005,toyota,sienna le,good,6 cylinders,gas,94183,clean,automatic,,,mini-van,brown,ca
+24000,2021,chevrolet,express 2500 cargo,,6 cylinders,gas,57452,clean,automatic,rwd,,other,custom,ca
+5000,2010,toyota,prius,good,,hybrid,218000,salvage,automatic,4wd,,hatchback,green,ca
+1000,2007,buick,lacrosse cxl 3.8l,fair,6 cylinders,gas,182000,clean,automatic,fwd,,sedan,green,ca
+911,2026,ford,super duty f-250 srw xl,excellent,8 cylinders,gas,13,,automatic,,,other,,ca
+15999,1979,chevrolet,c10,good,4 cylinders,gas,27000,clean,automatic,,,,,ca

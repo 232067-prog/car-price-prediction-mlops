@@ -19,6 +19,24 @@ vehicles.csv
 Thumbs.db
 desktop.ini
 
+# Environment secrets
+.env
+
 # IDE
 .vscode/
 .idea/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# PHP / Composer
+backend-php/vendor/
+backend-php/storage/
+.phpunit.result.cache
+.phpunit.cache/
+
+# AWS key pairs
+*.pem

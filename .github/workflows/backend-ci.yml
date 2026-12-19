@@ -1,0 +1,50 @@
+name: PHP Backend CI
+
+on:
+  push:
+    branches: ["main", "develop", "feature/*"]
+    paths:
+      - "backend-php/**"
+      - ".github/workflows/backend-ci.yml"
+  pull_request:
+    branches: ["main", "develop"]
+    paths:
+      - "backend-php/**"
+
+jobs:
+  backend-php-ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend-php
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: json
+          tools: composer:v2
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Run PHP syntax lint (php -l)
+        run: composer lint
+
+      - name: Run PHPStan static analysis
+        run: composer analyse
+
+      - name: Run PHPUnit tests
+        run: composer test
+
+      - name: Archive PHP backend artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-php-build
+          path: |
+            backend-php/public
+            backend-php/src
+            backend-php/composer.json

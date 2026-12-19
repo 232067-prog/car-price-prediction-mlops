@@ -1,0 +1,94 @@
+name: Combined Full-Stack Integration & E2E Gate
+
+on:
+  push:
+    branches: ["main", "develop"]
+  pull_request:
+    branches: ["main", "develop"]
+  workflow_dispatch:
+
+jobs:
+  integration-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create environment file
+        run: cp .env.example .env
+
+      - name: Validate Compose configuration
+        run: docker compose config -q
+
+      - name: Build and launch full stack via Docker Compose
+        run: docker compose up -d --build
+
+      - name: Wait for services to become ready
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8000/health | grep -q '"ml_service_connected":true'; then
+              echo "PHP and ML services are healthy."
+              break
+            fi
+            sleep 3
+          done
+          curl -sf http://localhost:8000/health
+
+      - name: E2E Test - Register User via PHP API
+        run: |
+          REG=$(curl -sf -X POST http://localhost:8000/api/auth/register \
+            -H "Content-Type: application/json" \
+            -d '{"name":"CI Tester","email":"ci@example.com","password":"password123"}')
+          echo "$REG"
+          echo "$REG" | grep -q '"token"'
+
+      - name: E2E Test - Login User via PHP API
+        run: |
+          LOGIN=$(curl -sf -X POST http://localhost:8000/api/auth/login \
+            -H "Content-Type: application/json" \
+            -d '{"email":"ci@example.com","password":"password123"}')
+          echo "$LOGIN"
+          echo "$LOGIN" | grep -q '"token"'
+
+      - name: E2E Test - Predict Price & Deal Rating via PHP -> ML Service
+        run: |
+          PRED=$(curl -sf -X POST http://localhost:8000/api/predict \
+            -H "Content-Type: application/json" \
+            -d '{"year":2019,"manufacturer":"toyota","model":"camry","condition":"good","cylinders":"4 cylinders","fuel":"gas","odometer":65000,"title_status":"clean","transmission":"automatic","drive":"fwd","size":"mid-size","type":"sedan","paint_color":"silver","state":"ca","asking_price":15000,"save_record":true}')
+          echo "$PRED"
+          echo "$PRED" | grep -q '"orchestrated_by":"php-backend"'
+          echo "$PRED" | grep -q '"deal_rating"'
+
+      - name: E2E Test - Verify Valuation Catalog & Frontend UI
+        run: |
+          curl -sf http://localhost:8000/api/valuations | grep -q '"items"'
+          curl -sf http://localhost:3000 | grep -q 'AutoValuate'
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Tear down Compose stack
+        if: always()
+        run: docker compose down -v
+
+  # Runs ONLY when every E2E assertion above passed (needs:), and only for pushes to main.
+  # A failed E2E step therefore blocks deployment to AWS EC2.
+  deploy-ec2:
+    needs: integration-e2e
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      EC2_HOST: ${{ secrets.EC2_HOST }}
+      EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+    steps:
+      - name: Deploy latest main to EC2 via SSH
+        run: |
+          if [ -z "$EC2_HOST" ] || [ -z "$EC2_SSH_KEY" ]; then
+            echo "EC2_HOST / EC2_SSH_KEY secrets not set - E2E gate passed, skipping remote deploy."
+            exit 0
+          fi
+          echo "$EC2_SSH_KEY" > key.pem && chmod 600 key.pem
+          ssh -i key.pem -o StrictHostKeyChecking=no ubuntu@"$EC2_HOST" \
+            "cd /opt/autovaluate && git pull --ff-only && docker compose up -d --build && docker compose ps"
+          rm -f key.pem

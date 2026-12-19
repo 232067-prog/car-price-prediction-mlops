@@ -1,0 +1,768 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { formatCurrency, formatNumber, resolveApiBase } from "@/lib/format";
+
+interface DealRating {
+  label: string;
+  asking_price: number;
+  difference: number;
+  difference_pct: number;
+}
+
+interface PredictResponse {
+  predicted_price: number;
+  price_low: number;
+  price_high: number;
+  car_age: number;
+  mileage_per_year: number;
+  model_name: string;
+  orchestrated_by?: string;
+  deal_rating?: DealRating;
+}
+
+interface MetricRow {
+  split: string;
+  model: string;
+  mae: number;
+  rmse: number;
+  r2: number;
+}
+
+interface ValuationRecord {
+  id: string;
+  year: number;
+  manufacturer: string;
+  model: string;
+  odometer: number;
+  condition: string;
+  predicted_price: number;
+  deal_label?: string | null;
+  created_by?: string;
+}
+
+const PRESETS = {
+  camry: {
+    year: 2019,
+    manufacturer: "toyota",
+    model: "camry",
+    type: "sedan",
+    size: "mid-size",
+    paint_color: "silver",
+    odometer: 65000,
+    condition: "good",
+    cylinders: "4 cylinders",
+    fuel: "gas",
+    transmission: "automatic",
+    drive: "fwd",
+    title_status: "clean",
+    state: "ca",
+    asking_price: "15500",
+  },
+  f150: {
+    year: 2021,
+    manufacturer: "ford",
+    model: "f-150",
+    type: "truck",
+    size: "full-size",
+    paint_color: "white",
+    odometer: 42000,
+    condition: "excellent",
+    cylinders: "8 cylinders",
+    fuel: "gas",
+    transmission: "automatic",
+    drive: "4wd",
+    title_status: "clean",
+    state: "tx",
+    asking_price: "34000",
+  },
+  civic: {
+    year: 2017,
+    manufacturer: "honda",
+    model: "civic",
+    type: "sedan",
+    size: "compact",
+    paint_color: "grey",
+    odometer: 78000,
+    condition: "good",
+    cylinders: "4 cylinders",
+    fuel: "gas",
+    transmission: "automatic",
+    drive: "fwd",
+    title_status: "clean",
+    state: "fl",
+    asking_price: "18500",
+  },
+};
+
+export default function HomePage() {
+  const apiBase = resolveApiBase();
+
+  const [form, setForm] = useState({
+    ...PRESETS.camry,
+    save_record: true,
+  });
+
+  const [apiStatus, setApiStatus] = useState<{ label: string; state: "checking" | "online" | "offline" }>({
+    label: "Checking PHP API",
+    state: "checking",
+  });
+  const [loading, setLoading] = useState(false);
+  const [statusMessage, setStatusMessage] = useState(
+    "Ready for valuation. Requests route through PHP Backend to the Random Forest ML service."
+  );
+  const [prediction, setPrediction] = useState<PredictResponse | null>(null);
+  const [metricsRows, setMetricsRows] = useState<MetricRow[]>([]);
+  const [splitFilter, setSplitFilter] = useState<"all" | "80/20" | "60/40">("all");
+  const [importances, setImportances] = useState<Record<string, number>>({});
+  const [valuations, setValuations] = useState<ValuationRecord[]>([]);
+
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [authForm, setAuthForm] = useState({ name: "", email: "", password: "" });
+  const [authError, setAuthError] = useState("");
+  const [user, setUser] = useState<{ name: string; email: string; token: string } | null>(null);
+
+  async function refreshCatalog() {
+    try {
+      const res = await fetch(`${apiBase}/api/valuations`);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.items)) {
+          setValuations(data.items);
+        }
+      }
+    } catch {
+      // ignore offline catalog errors
+    }
+  }
+
+  useEffect(() => {
+    async function init() {
+      try {
+        const healthRes = await fetch(`${apiBase}/health`);
+        if (!healthRes.ok) throw new Error("API down");
+        const health = await healthRes.json();
+        const connected = Boolean(health.ml_service_connected);
+        setApiStatus({
+          label: connected ? "PHP + ML Online" : "PHP Online (ML Offline)",
+          state: connected ? "online" : "offline",
+        });
+
+        const metaRes = await fetch(`${apiBase}/api/meta`);
+        if (metaRes.ok) {
+          const meta = await metaRes.json();
+          if (Array.isArray(meta.metrics_table)) setMetricsRows(meta.metrics_table);
+          if (meta.feature_importances) setImportances(meta.feature_importances);
+        }
+        await refreshCatalog();
+      } catch {
+        setApiStatus({ label: "API Offline", state: "offline" });
+      }
+    }
+    init();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apiBase]);
+
+  async function handlePredict(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setStatusMessage("Calling PHP orchestration API and ML inference engine...");
+
+    try {
+      const payload: Record<string, unknown> = {
+        ...form,
+        year: Number(form.year),
+        odometer: Number(form.odometer),
+      };
+      if (form.asking_price) {
+        payload.asking_price = Number(form.asking_price);
+      } else {
+        delete payload.asking_price;
+      }
+
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (user?.token) {
+        headers.Authorization = `Bearer ${user.token}`;
+      }
+
+      const res = await fetch(`${apiBase}/api/predict`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Prediction failed");
+
+      setPrediction(data);
+      setStatusMessage("Valuation completed via PHP REST API and Random Forest ensemble.");
+      if (form.save_record) {
+        await refreshCatalog();
+      }
+    } catch (err) {
+      setStatusMessage(err instanceof Error ? err.message : "Unable to reach PHP backend.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleAuthSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setAuthError("");
+    const endpoint = authMode === "register" ? "/api/auth/register" : "/api/auth/login";
+    try {
+      const res = await fetch(`${apiBase}${endpoint}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(authForm),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Authentication failed");
+      setUser({ name: data.user.name, email: data.user.email, token: data.token });
+      setAuthModalOpen(false);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : "Authentication error");
+    }
+  }
+
+  const visibleMetrics =
+    splitFilter === "all" ? metricsRows : metricsRows.filter((r) => r.split === splitFilter);
+  const topImportances = Object.entries(importances).slice(0, 8);
+  const maxImportance = Math.max(...topImportances.map(([, v]) => v), 0.01);
+
+  return (
+    <>
+      <header className="navbar">
+        <div className="navbar-inner">
+          <div className="brand">
+            <span className="brand-name">AutoValuate</span>
+            <span className="brand-divider" />
+            <span className="brand-sub">PHP + Next.js + ML Engine</span>
+          </div>
+
+          <nav className="nav-links">
+            <a href="#estimator">Valuation</a>
+            <a href="#benchmarks-section">Benchmarks</a>
+            <a href="#catalog-section">History</a>
+            <span className={`status-pill ${apiStatus.state}`}>
+              <span className="status-dot" />
+              <span>{apiStatus.label}</span>
+            </span>
+            <div className="auth-bar">
+              {user ? (
+                <button type="button" className="secondary-btn" onClick={() => setUser(null)}>
+                  {user.name} (Sign out)
+                </button>
+              ) : (
+                <button type="button" className="secondary-btn" onClick={() => setAuthModalOpen(true)}>
+                  Sign in
+                </button>
+              )}
+            </div>
+          </nav>
+        </div>
+      </header>
+
+      <div className="page-shell">
+        <section className="page-intro">
+          <div>
+            <h1>Used Vehicle Fair-Value Estimator</h1>
+            <p className="subtitle">
+              Ensemble regression pricing orchestrated by PHP 8.2 REST API and calibrated on 100,000 Craigslist listings.
+            </p>
+          </div>
+          <div className="preset-bar">
+            <span className="preset-label">Quick fill:</span>
+            <button
+              type="button"
+              className="preset-btn"
+              onClick={() => setForm((f) => ({ ...f, ...PRESETS.camry }))}
+            >
+              2019 Toyota Camry
+            </button>
+            <button
+              type="button"
+              className="preset-btn"
+              onClick={() => setForm((f) => ({ ...f, ...PRESETS.f150 }))}
+            >
+              2021 Ford F-150
+            </button>
+            <button
+              type="button"
+              className="preset-btn"
+              onClick={() => setForm((f) => ({ ...f, ...PRESETS.civic }))}
+            >
+              2017 Honda Civic
+            </button>
+          </div>
+        </section>
+
+        <main id="estimator" className="content-grid">
+          <section className="panel form-panel">
+            <form onSubmit={handlePredict}>
+              <div className="form-section">
+                <div className="form-section-head">
+                  <h2>Vehicle Identity</h2>
+                  <span>Make, model, and body configuration</span>
+                </div>
+                <div className="field-grid">
+                  <label>
+                    <span>Model Year</span>
+                    <input
+                      type="number"
+                      min={1991}
+                      max={2026}
+                      value={form.year}
+                      onChange={(e) => setForm({ ...form, year: Number(e.target.value) })}
+                      required
+                    />
+                  </label>
+                  <label>
+                    <span>Manufacturer</span>
+                    <input
+                      type="text"
+                      value={form.manufacturer}
+                      onChange={(e) => setForm({ ...form, manufacturer: e.target.value })}
+                      required
+                    />
+                  </label>
+                  <label>
+                    <span>Model</span>
+                    <input
+                      type="text"
+                      value={form.model}
+                      onChange={(e) => setForm({ ...form, model: e.target.value })}
+                      required
+                    />
+                  </label>
+                  <label>
+                    <span>Body Type</span>
+                    <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
+                      <option value="sedan">Sedan</option>
+                      <option value="suv">SUV</option>
+                      <option value="truck">Truck</option>
+                      <option value="pickup">Pickup</option>
+                      <option value="coupe">Coupe</option>
+                      <option value="hatchback">Hatchback</option>
+                      <option value="wagon">Wagon</option>
+                      <option value="van">Van</option>
+                      <option value="unknown">Unknown</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>Size Class</span>
+                    <select value={form.size} onChange={(e) => setForm({ ...form, size: e.target.value })}>
+                      <option value="compact">Compact</option>
+                      <option value="mid-size">Mid-size</option>
+                      <option value="full-size">Full-size</option>
+                      <option value="sub-compact">Sub-compact</option>
+                      <option value="unknown">Unknown</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>Exterior Color</span>
+                    <select
+                      value={form.paint_color}
+                      onChange={(e) => setForm({ ...form, paint_color: e.target.value })}
+                    >
+                      <option value="white">White</option>
+                      <option value="black">Black</option>
+                      <option value="silver">Silver</option>
+                      <option value="grey">Grey</option>
+                      <option value="blue">Blue</option>
+                      <option value="red">Red</option>
+                      <option value="unknown">Unknown</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+
+              <div className="form-section">
+                <div className="form-section-head">
+                  <h2>Mechanical &amp; Usage</h2>
+                  <span>Powertrain specifications and recorded mileage</span>
+                </div>
+                <div className="field-grid">
+                  <label>
+                    <span>Odometer (miles)</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={299999}
+                      value={form.odometer}
+                      onChange={(e) => setForm({ ...form, odometer: Number(e.target.value) })}
+                      required
+                    />
+                  </label>
+                  <label>
+                    <span>Condition</span>
+                    <select
+                      value={form.condition}
+                      onChange={(e) => setForm({ ...form, condition: e.target.value })}
+                    >
+                      <option value="new">New</option>
+                      <option value="like new">Like New</option>
+                      <option value="excellent">Excellent</option>
+                      <option value="good">Good</option>
+                      <option value="fair">Fair</option>
+                      <option value="salvage">Salvage</option>
+                      <option value="unknown">Unknown</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>Cylinders</span>
+                    <select
+                      value={form.cylinders}
+                      onChange={(e) => setForm({ ...form, cylinders: e.target.value })}
+                    >
+                      <option value="3 cylinders">3 Cylinders</option>
+                      <option value="4 cylinders">4 Cylinders</option>
+                      <option value="5 cylinders">5 Cylinders</option>
+                      <option value="6 cylinders">6 Cylinders</option>
+                      <option value="8 cylinders">8 Cylinders</option>
+                      <option value="other">Other</option>
+                      <option value="unknown">Unknown</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>Fuel Type</span>
+                    <select value={form.fuel} onChange={(e) => setForm({ ...form, fuel: e.target.value })}>
+                      <option value="gas">Gas</option>
+                      <option value="diesel">Diesel</option>
+                      <option value="hybrid">Hybrid</option>
+                      <option value="electric">Electric</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>Transmission</span>
+                    <select
+                      value={form.transmission}
+                      onChange={(e) => setForm({ ...form, transmission: e.target.value })}
+                    >
+                      <option value="automatic">Automatic</option>
+                      <option value="manual">Manual</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>Drivetrain</span>
+                    <select value={form.drive} onChange={(e) => setForm({ ...form, drive: e.target.value })}>
+                      <option value="fwd">FWD</option>
+                      <option value="rwd">RWD</option>
+                      <option value="4wd">4WD</option>
+                      <option value="unknown">Unknown</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+
+              <div className="form-section">
+                <div className="form-section-head">
+                  <h2>Registration &amp; Deal Check</h2>
+                  <span>Title status, state market, and asking price</span>
+                </div>
+                <div className="field-grid">
+                  <label>
+                    <span>Title Status</span>
+                    <select
+                      value={form.title_status}
+                      onChange={(e) => setForm({ ...form, title_status: e.target.value })}
+                    >
+                      <option value="clean">Clean</option>
+                      <option value="rebuilt">Rebuilt</option>
+                      <option value="salvage">Salvage</option>
+                      <option value="lien">Lien</option>
+                      <option value="missing">Missing</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>State (US 2-letter)</span>
+                    <input
+                      type="text"
+                      maxLength={2}
+                      value={form.state}
+                      onChange={(e) => setForm({ ...form, state: e.target.value })}
+                      required
+                    />
+                  </label>
+                  <label className="full-span asking-box">
+                    <span className="label-with-badge">
+                      Seller Asking Price in USD (Optional)
+                      <span className="new-badge">New</span>
+                    </span>
+                    <input
+                      type="number"
+                      min={1}
+                      value={form.asking_price}
+                      onChange={(e) => setForm({ ...form, asking_price: e.target.value })}
+                      placeholder="Enter listing price to compute Deal Rating"
+                    />
+                  </label>
+                </div>
+                <label className="checkbox-row">
+                  <input
+                    type="checkbox"
+                    checked={form.save_record}
+                    onChange={(e) => setForm({ ...form, save_record: e.target.checked })}
+                  />
+                  <span>Save valuation record to PHP catalog history</span>
+                </label>
+              </div>
+
+              <div className="form-actions">
+                <button type="submit" className="primary-button" disabled={loading}>
+                  {loading ? "Calculating Valuation..." : "Calculate Market Valuation"}
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <aside className="panel result-panel" aria-live="polite">
+            <span className="result-eyebrow">Estimated Fair Market Value</span>
+            <div className="predicted-price">
+              {prediction ? formatCurrency(prediction.predicted_price) : "--"}
+            </div>
+            <p className="price-range">
+              {prediction
+                ? `20th - 80th percentile spread: ${formatCurrency(
+                    prediction.price_low
+                  )} to ${formatCurrency(prediction.price_high)}`
+                : "Submit vehicle details to generate valuation range."}
+            </p>
+
+            {prediction?.deal_rating && (
+              <div className="deal-box">
+                <div className="deal-header">
+                  <span className="label-with-badge">
+                    <strong>Deal Rating</strong>
+                    <span className="new-badge">New</span>
+                  </span>
+                  <span
+                    className={`deal-badge ${
+                      prediction.deal_rating.label === "Good Deal"
+                        ? "good"
+                        : prediction.deal_rating.label === "Overpriced"
+                        ? "overpriced"
+                        : "fair"
+                    }`}
+                  >
+                    {prediction.deal_rating.label}
+                  </span>
+                </div>
+                <p className="deal-detail">
+                  Asking price ({formatCurrency(prediction.deal_rating.asking_price)}) is{" "}
+                  {Math.abs(prediction.deal_rating.difference_pct).toFixed(1)}%{" "}
+                  {prediction.deal_rating.difference >= 0 ? "above" : "below"} estimated fair value.
+                </p>
+              </div>
+            )}
+
+            <div className="telemetry-grid">
+              <div className="telemetry-item">
+                <span className="telemetry-key">Car Age</span>
+                <span className="telemetry-val">{prediction ? `${prediction.car_age} yrs` : "--"}</span>
+              </div>
+              <div className="telemetry-item">
+                <span className="telemetry-key label-with-badge">
+                  Mileage / Yr
+                  <span className="new-badge new-badge-sm">New</span>
+                </span>
+                <span className="telemetry-val">
+                  {prediction ? `${formatNumber(prediction.mileage_per_year)} mi/yr` : "--"}
+                </span>
+              </div>
+              <div className="telemetry-item">
+                <span className="telemetry-key">Active Model</span>
+                <span className="telemetry-val">{prediction ? prediction.model_name : "--"}</span>
+              </div>
+            </div>
+
+            <p className="status-message">{statusMessage}</p>
+          </aside>
+        </main>
+
+        {metricsRows.length > 0 && (
+          <section id="benchmarks-section" className="analytics-grid">
+            <div className="panel benchmarks-panel">
+              <div className="panel-header">
+                <div>
+                  <span className="result-eyebrow">Empirical Evaluation</span>
+                  <h2 className="label-with-badge">
+                    5-Model Benchmark (80/20 &amp; 60/40 Splits)
+                    <span className="new-badge">New</span>
+                  </h2>
+                </div>
+                <div className="split-tabs">
+                  {(["all", "80/20", "60/40"] as const).map((tab) => (
+                    <button
+                      key={tab}
+                      type="button"
+                      className={`split-tab ${splitFilter === tab ? "active" : ""}`}
+                      onClick={() => setSplitFilter(tab)}
+                    >
+                      {tab === "all" ? "All" : tab}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Split</th>
+                      <th>Model</th>
+                      <th className="num">MAE (USD)</th>
+                      <th className="num">RMSE (USD)</th>
+                      <th className="num">R2 Score</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibleMetrics.map((row) => (
+                      <tr
+                        key={`${row.split}-${row.model}`}
+                        className={row.model === "Random Forest" ? "best-row" : ""}
+                      >
+                        <td>{row.split}</td>
+                        <td>{row.model}</td>
+                        <td className="num">{formatCurrency(row.mae)}</td>
+                        <td className="num">{formatCurrency(row.rmse)}</td>
+                        <td className="num">{row.r2.toFixed(4)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="panel importance-panel">
+              <div className="panel-header">
+                <div>
+                  <span className="result-eyebrow">Model Explainability</span>
+                  <h2>Top Feature Importances</h2>
+                </div>
+              </div>
+              <div className="importance-list">
+                {topImportances.map(([name, value]) => (
+                  <div key={name}>
+                    <div className="imp-head">
+                      <span className="label-with-badge">
+                        {name}
+                        {name === "mileage_per_year" && <span className="new-badge new-badge-sm">New</span>}
+                      </span>
+                      <span>{(value * 100).toFixed(1)}%</span>
+                    </div>
+                    <div className="imp-track">
+                      <div className="imp-fill" style={{ width: `${Math.round((value / maxImportance) * 100)}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        <section id="catalog-section" className="panel catalog-panel">
+          <div className="panel-header">
+            <div>
+              <span className="result-eyebrow">PHP Backend Persistence</span>
+              <h2>Recent Valuation Catalog</h2>
+            </div>
+          </div>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Vehicle</th>
+                  <th>Condition</th>
+                  <th className="num">Odometer</th>
+                  <th className="num">Fair Value</th>
+                  <th>Deal Rating</th>
+                  <th>User</th>
+                </tr>
+              </thead>
+              <tbody>
+                {valuations.map((item) => (
+                  <tr key={item.id}>
+                    <td>{item.id}</td>
+                    <td>
+                      {item.year} {item.manufacturer} {item.model}
+                    </td>
+                    <td>{item.condition}</td>
+                    <td className="num">{formatNumber(item.odometer)} mi</td>
+                    <td className="num">{formatCurrency(item.predicted_price)}</td>
+                    <td>{item.deal_label || "--"}</td>
+                    <td>{item.created_by || "guest"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      {authModalOpen && (
+        <div className="modal-backdrop">
+          <div className="panel modal-card">
+            <div className="panel-header">
+              <h2>{authMode === "login" ? "Sign in to AutoValuate" : "Create Account"}</h2>
+              <button type="button" className="secondary-btn" onClick={() => setAuthModalOpen(false)}>
+                Close
+              </button>
+            </div>
+            <form onSubmit={handleAuthSubmit}>
+              <div className="field-grid">
+                {authMode === "register" && (
+                  <label className="full-span">
+                    <span>Full Name</span>
+                    <input
+                      type="text"
+                      value={authForm.name}
+                      onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
+                      required
+                    />
+                  </label>
+                )}
+                <label className="full-span">
+                  <span>Email</span>
+                  <input
+                    type="email"
+                    value={authForm.email}
+                    onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
+                    required
+                  />
+                </label>
+                <label className="full-span">
+                  <span>Password</span>
+                  <input
+                    type="password"
+                    minLength={4}
+                    value={authForm.password}
+                    onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
+                    required
+                  />
+                </label>
+              </div>
+              {authError && <p className="status-message">{authError}</p>}
+              <div className="form-actions">
+                <button type="submit" className="primary-button">
+                  {authMode === "login" ? "Sign in" : "Register"}
+                </button>
+              </div>
+              <p className="status-message">
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={() => setAuthMode(authMode === "login" ? "register" : "login")}
+                >
+                  {authMode === "login" ? "Need an account? Register" : "Already registered? Sign in"}
+                </button>
+              </p>
+            </form>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
