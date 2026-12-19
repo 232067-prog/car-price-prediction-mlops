@@ -109,7 +109,7 @@ export default function HomePage() {
   });
   const [loading, setLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState(
-    "Ready for valuation. Requests route through PHP Backend to the Random Forest ML service."
+    "Requests are sent to the PHP API, which calls the ML service."
   );
   const [prediction, setPrediction] = useState<PredictResponse | null>(null);
   const [metricsRows, setMetricsRows] = useState<MetricRow[]>([]);
@@ -122,6 +122,7 @@ export default function HomePage() {
   const [authForm, setAuthForm] = useState({ name: "", email: "", password: "" });
   const [authError, setAuthError] = useState("");
   const [user, setUser] = useState<{ name: string; email: string; token: string } | null>(null);
+  const [health, setHealth] = useState<{ php_version?: string; best_model?: string; ml?: boolean } | null>(null);
 
   async function refreshCatalog() {
     try {
@@ -144,6 +145,7 @@ export default function HomePage() {
         if (!healthRes.ok) throw new Error("API down");
         const health = await healthRes.json();
         const connected = Boolean(health.ml_service_connected);
+        setHealth({ php_version: health.php_version, best_model: health.best_model, ml: connected });
         setApiStatus({
           label: connected ? "PHP + ML Online" : "PHP Online (ML Offline)",
           state: connected ? "online" : "offline",
@@ -167,7 +169,7 @@ export default function HomePage() {
   async function handlePredict(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    setStatusMessage("Calling PHP orchestration API and ML inference engine...");
+    setStatusMessage("Requesting valuation…");
 
     try {
       const payload: Record<string, unknown> = {
@@ -195,7 +197,7 @@ export default function HomePage() {
       if (!res.ok) throw new Error(data.error || "Prediction failed");
 
       setPrediction(data);
-      setStatusMessage("Valuation completed via PHP REST API and Random Forest ensemble.");
+      setStatusMessage("Valuation complete.");
       if (form.save_record) {
         await refreshCatalog();
       }
@@ -227,7 +229,9 @@ export default function HomePage() {
 
   const visibleMetrics =
     splitFilter === "all" ? metricsRows : metricsRows.filter((r) => r.split === splitFilter);
-  const topImportances = Object.entries(importances).slice(0, 8);
+  const topImportances = Object.entries(importances)
+    .sort(([, a], [, b]) => b - a)
+    .slice(0, 8);
   const maxImportance = Math.max(...topImportances.map(([, v]) => v), 0.01);
 
   return (
@@ -235,9 +239,10 @@ export default function HomePage() {
       <header className="navbar">
         <div className="navbar-inner">
           <div className="brand">
+            <span className="brand-mark" aria-hidden="true">AV</span>
             <span className="brand-name">AutoValuate</span>
             <span className="brand-divider" />
-            <span className="brand-sub">PHP + Next.js + ML Engine</span>
+            <span className="brand-sub">Vehicle valuation</span>
           </div>
 
           <nav className="nav-links">
@@ -264,15 +269,59 @@ export default function HomePage() {
       </header>
 
       <div className="page-shell">
-        <section className="page-intro">
-          <div>
-            <h1>Used Vehicle Fair-Value Estimator</h1>
+        <section className="hero">
+          <div className="hero-copy">
+            <span className="hero-eyebrow">Valuation workspace</span>
+            <h1>Used vehicle fair-value estimator</h1>
             <p className="subtitle">
-              Ensemble regression pricing orchestrated by PHP 8.2 REST API and calibrated on 100,000 Craigslist listings.
+              Estimate market value and rate a listing&apos;s asking price. Predictions come from a Random Forest
+              model trained on 100,000 Craigslist listings and are served through the PHP 8.2 API.
             </p>
+            <div className="hero-stats">
+              <div><span>Model accuracy (R²)</span><strong>0.8715</strong></div>
+              <div><span>Mean absolute error</span><strong>$3,021</strong></div>
+              <div><span>Training listings</span><strong>100,000</strong></div>
+              <div><span>Models benchmarked</span><strong>5</strong></div>
+            </div>
           </div>
+
+          <div className="arch-card" aria-label="Live system architecture">
+            <div className="arch-head">
+              <span className="arch-title">System status</span>
+              <span className="arch-sub">Request path</span>
+            </div>
+            <div className={`arch-node ${apiStatus.state === "checking" ? "checking" : "online"}`}>
+              <span className="arch-dot" />
+              <div>
+                <strong>Next.js 15 frontend</strong>
+                <span>TypeScript UI · port 3000</span>
+              </div>
+              <span className="arch-state">{apiStatus.state === "checking" ? "Checking" : "Operational"}</span>
+            </div>
+            <div className="arch-link" />
+            <div className={`arch-node php ${health ? "online" : apiStatus.state === "checking" ? "checking" : "offline"}`}>
+              <span className="arch-dot" />
+              <div>
+                <strong>PHP {health?.php_version ?? "8.2"} backend</strong>
+                <span>Auth · catalog · orchestration · port 8000</span>
+              </div>
+              <span className="arch-state">{health ? "Operational" : apiStatus.state === "checking" ? "Checking" : "Unavailable"}</span>
+            </div>
+            <div className="arch-link" />
+            <div className={`arch-node ${health?.ml ? "online" : apiStatus.state === "checking" ? "checking" : "offline"}`}>
+              <span className="arch-dot" />
+              <div>
+                <strong>Python ML service</strong>
+                <span>{health?.best_model ?? "Random Forest"} · internal network</span>
+              </div>
+              <span className="arch-state">{health?.ml ? "Operational" : apiStatus.state === "checking" ? "Checking" : "Unavailable"}</span>
+            </div>
+          </div>
+        </section>
+
+        <section className="intro-bar">
           <div className="preset-bar">
-            <span className="preset-label">Quick fill:</span>
+            <span className="preset-label">Sample vehicles</span>
             <button
               type="button"
               className="preset-btn"
@@ -302,7 +351,7 @@ export default function HomePage() {
             <form onSubmit={handlePredict}>
               <div className="form-section">
                 <div className="form-section-head">
-                  <h2>Vehicle Identity</h2>
+                  <h2>Vehicle</h2>
                   <span>Make, model, and body configuration</span>
                 </div>
                 <div className="field-grid">
@@ -379,7 +428,7 @@ export default function HomePage() {
 
               <div className="form-section">
                 <div className="form-section-head">
-                  <h2>Mechanical &amp; Usage</h2>
+                  <h2>Mechanical and usage</h2>
                   <span>Powertrain specifications and recorded mileage</span>
                 </div>
                 <div className="field-grid">
@@ -459,7 +508,7 @@ export default function HomePage() {
 
               <div className="form-section">
                 <div className="form-section-head">
-                  <h2>Registration &amp; Deal Check</h2>
+                  <h2>Title and asking price</h2>
                   <span>Title status, state market, and asking price</span>
                 </div>
                 <div className="field-grid">
@@ -488,7 +537,7 @@ export default function HomePage() {
                   </label>
                   <label className="full-span asking-box">
                     <span className="label-with-badge">
-                      Seller Asking Price in USD (Optional)
+                      Asking price (USD, optional)
                       <span className="new-badge">New</span>
                     </span>
                     <input
@@ -506,20 +555,20 @@ export default function HomePage() {
                     checked={form.save_record}
                     onChange={(e) => setForm({ ...form, save_record: e.target.checked })}
                   />
-                  <span>Save valuation record to PHP catalog history</span>
+                  <span>Save this valuation to history</span>
                 </label>
               </div>
 
               <div className="form-actions">
                 <button type="submit" className="primary-button" disabled={loading}>
-                  {loading ? "Calculating Valuation..." : "Calculate Market Valuation"}
+                  {loading ? "Calculating…" : "Get valuation"}
                 </button>
               </div>
             </form>
           </section>
 
           <aside className="panel result-panel" aria-live="polite">
-            <span className="result-eyebrow">Estimated Fair Market Value</span>
+            <span className="result-eyebrow">Estimated fair market value</span>
             <div className="predicted-price">
               {prediction ? formatCurrency(prediction.predicted_price) : "--"}
             </div>
@@ -530,6 +579,40 @@ export default function HomePage() {
                   )} to ${formatCurrency(prediction.price_high)}`
                 : "Submit vehicle details to generate valuation range."}
             </p>
+
+            {prediction && (
+              <div className="range-bar" aria-hidden="true">
+                <div className="range-track">
+                  <div className="range-fill" />
+                  {(() => {
+                    const lo = prediction.price_low;
+                    const hi = prediction.price_high;
+                    const pad = Math.max((hi - lo) * 0.35, 500);
+                    const min = lo - pad;
+                    const max = hi + pad;
+                    const pos = (v: number) => `${Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100))}%`;
+                    return (
+                      <>
+                        <span className="range-zone" style={{ left: pos(lo), width: `calc(${pos(hi)} - ${pos(lo)})` }} />
+                        <span className="range-marker predicted" style={{ left: pos(prediction.predicted_price) }} />
+                        {prediction.deal_rating && (
+                          <span
+                            className="range-marker asking"
+                            style={{ left: pos(prediction.deal_rating.asking_price) }}
+                            title="Asking price"
+                          />
+                        )}
+                      </>
+                    );
+                  })()}
+                </div>
+                <div className="range-legend">
+                  <span><i className="dot predicted" /> Fair value</span>
+                  {prediction.deal_rating && <span><i className="dot asking" /> Asking price</span>}
+                  <span><i className="dot zone" /> Likely range</span>
+                </div>
+              </div>
+            )}
 
             {prediction?.deal_rating && (
               <div className="deal-box">
@@ -587,9 +670,9 @@ export default function HomePage() {
             <div className="panel benchmarks-panel">
               <div className="panel-header">
                 <div>
-                  <span className="result-eyebrow">Empirical Evaluation</span>
+                  <span className="result-eyebrow">Evaluation · 80/20 and 60/40 splits</span>
                   <h2 className="label-with-badge">
-                    5-Model Benchmark (80/20 &amp; 60/40 Splits)
+                    Model benchmark
                     <span className="new-badge">New</span>
                   </h2>
                 </div>
@@ -639,7 +722,7 @@ export default function HomePage() {
               <div className="panel-header">
                 <div>
                   <span className="result-eyebrow">Model Explainability</span>
-                  <h2>Top Feature Importances</h2>
+                  <h2>Feature importance</h2>
                 </div>
               </div>
               <div className="importance-list">
@@ -665,15 +748,15 @@ export default function HomePage() {
         <section id="catalog-section" className="panel catalog-panel">
           <div className="panel-header">
             <div>
-              <span className="result-eyebrow">PHP Backend Persistence</span>
-              <h2>Recent Valuation Catalog</h2>
+              <span className="result-eyebrow">Stored by the PHP backend</span>
+              <h2>Recent valuations</h2>
             </div>
           </div>
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>ID</th>
+                  <th>Record</th>
                   <th>Vehicle</th>
                   <th>Condition</th>
                   <th className="num">Odometer</th>
@@ -683,16 +766,33 @@ export default function HomePage() {
                 </tr>
               </thead>
               <tbody>
+                {valuations.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="empty-row">No valuations saved yet. Run one above.</td>
+                  </tr>
+                )}
                 {valuations.map((item) => (
                   <tr key={item.id}>
-                    <td>{item.id}</td>
+                    <td className="mono">{item.id}</td>
                     <td>
                       {item.year} {item.manufacturer} {item.model}
                     </td>
                     <td>{item.condition}</td>
                     <td className="num">{formatNumber(item.odometer)} mi</td>
                     <td className="num">{formatCurrency(item.predicted_price)}</td>
-                    <td>{item.deal_label || "--"}</td>
+                    <td>
+                      {item.deal_label ? (
+                        <span
+                          className={`deal-badge sm ${
+                            item.deal_label === "Good Deal" ? "good" : item.deal_label === "Overpriced" ? "overpriced" : "fair"
+                          }`}
+                        >
+                          {item.deal_label}
+                        </span>
+                      ) : (
+                        "--"
+                      )}
+                    </td>
                     <td>{item.created_by || "guest"}</td>
                   </tr>
                 ))}
@@ -702,13 +802,23 @@ export default function HomePage() {
         </section>
       </div>
 
+      <footer className="site-footer">
+        <div>
+          <strong>AutoValuate</strong> · Muhammad Haris Shahzad (232067) · BSSE Semester VII DevOps Capstone
+        </div>
+        <div className="footer-stack">
+          <span>PHP 8.2</span><span>Next.js 15</span><span>scikit-learn</span><span>Docker Compose</span>
+          <span>GitHub Actions</span><span>AWS EC2</span><span>Ansible</span>
+        </div>
+      </footer>
+
       {authModalOpen && (
-        <div className="modal-backdrop">
+        <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && setAuthModalOpen(false)}>
           <div className="panel modal-card">
             <div className="panel-header">
-              <h2>{authMode === "login" ? "Sign in to AutoValuate" : "Create Account"}</h2>
-              <button type="button" className="secondary-btn" onClick={() => setAuthModalOpen(false)}>
-                Close
+              <h2>{authMode === "login" ? "Sign in" : "Create an account"}</h2>
+              <button type="button" className="icon-btn" aria-label="Close" onClick={() => setAuthModalOpen(false)}>
+                ×
               </button>
             </div>
             <form onSubmit={handleAuthSubmit}>
@@ -750,10 +860,10 @@ export default function HomePage() {
                   {authMode === "login" ? "Sign in" : "Register"}
                 </button>
               </div>
-              <p className="status-message">
+              <p className="auth-switch">
                 <button
                   type="button"
-                  className="secondary-btn"
+                  className="link-btn"
                   onClick={() => setAuthMode(authMode === "login" ? "register" : "login")}
                 >
                   {authMode === "login" ? "Need an account? Register" : "Already registered? Sign in"}
