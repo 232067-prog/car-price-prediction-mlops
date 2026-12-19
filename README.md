@@ -97,12 +97,16 @@ pytest ml-service/tests -v
 
 ### AWS EC2 Deployment
 
+**Live deployment:** Frontend **http://54.206.92.22** · PHP API **http://54.206.92.22:8000/health**
+
 | Setting | Value |
 |---|---|
-| AMI | Ubuntu Server 24.04 LTS (x86_64) |
-| Instance type | t3.micro / t2.micro (free tier) + 2 GB swap |
+| Region | Asia Pacific (Sydney) `ap-southeast-2` |
+| AMI | Ubuntu Server 24.04.5 LTS (x86_64) |
+| Instance type | t3.micro (2 vCPU, 1 GiB RAM) + 2 GB swap |
 | Storage | 20 GiB gp3 |
 | Key pair | RSA `.pem` key for SSH |
+| Full-stack build time on EC2 | ~3 minutes (`docker compose up -d --build`) |
 
 **Security Group inbound rules (least privilege):**
 
@@ -116,9 +120,7 @@ Port 5000 (ML service) is deliberately **not** exposed: only the PHP backend rea
 
 **Provisioning:** paste [`deploy/ec2-user-data.sh`](deploy/ec2-user-data.sh) into *Advanced details → User data* when launching the instance. It installs Docker Engine + the Compose plugin, clones this repo, sets `NEXT_PUBLIC_API_URL` to the instance's public IP and runs `docker compose up -d --build`. Progress: `sudo tail -f /var/log/autovaluate-setup.log`.
 
-**Live verification:**
-- Frontend: `http://<EC2_PUBLIC_IP>`
-- PHP API: `http://<EC2_PUBLIC_IP>:8000/health`
+**Live verification (from the public internet):** the website returns HTTP 200; `/health` reports `php_version 8.2.37` and `ml_service_connected: true`; register, login, `/api/predict` (with `orchestrated_by: php-backend`) and catalog persistence all succeed; port 5000 is unreachable from outside. `docker compose ps` and the Ansible run on the EC2 host are recorded in [`deploy/ec2_proof_output.log`](deploy/ec2_proof_output.log).
 
 ### Ansible Container Configuration
 
