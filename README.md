@@ -140,6 +140,12 @@ Execution output (first run installs, second run proves idempotency): [`ansible/
 
 ## 6. Research Manuscript
 
-- **LaTeX source (IEEE conference template, `IEEEtran`):** [`paper/main.tex`](paper/main.tex), includes the *System Architecture, DevOps Pipeline & Reproducibility* section.
-- **Compiled PDF:** [`paper/Journal_Manuscript.pdf`](paper/Journal_Manuscript.pdf) (compiled on Overleaf with pdfLaTeX).
-- Markdown draft: [`paper/research_paper.md`](paper/research_paper.md).
+- **Compiled PDF (IEEE journal template, two-column, 21 pages):** [`paper/Journal_Manuscript.pdf`](paper/Journal_Manuscript.pdf)
+- **LaTeX source:** [`paper/main.tex`](paper/main.tex) with one file per section in [`paper/sections/`](paper/sections/) and figures in [`paper/figures/`](paper/figures/). Upload the `paper/` folder to Overleaf and compile `main.tex` with pdfLaTeX.
+- **Reproducible experiments:** every number, table and figure comes from two scripts:
+  ```bash
+  python paper/analysis/compute.py   # re-runs cleaning, sampling and 70+ model fits on vehicles.csv (~14 min)
+  python paper/analysis/plots.py     # draws paper/figures/*.pdf from paper/analysis/out/
+  ```
+  The re-run reproduces the stored model metrics exactly (R² = 0.8715, MAE = $3,020.92).
+- **Four experimental stages:** E1 hold-out benchmark (80/20, 60/40), E2 5-fold cross-validation, E3 feature ablation, E4 sensitivity (training size, trees, depth) with error, interval-coverage and deal-rating analysis.

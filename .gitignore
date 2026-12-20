@@ -40,3 +40,9 @@ backend-php/storage/
 
 # AWS key pairs
 *.pem
+
+# LaTeX build artefacts
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/main.pdf
